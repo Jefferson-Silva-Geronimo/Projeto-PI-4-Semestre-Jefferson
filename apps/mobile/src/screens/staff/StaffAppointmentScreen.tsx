@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { Alert, Text } from 'react-native';
+import { Text } from 'react-native';
 import { AppButton } from '../../components/AppButton';
 import { AppTextField } from '../../components/AppTextField';
 import { FeedbackMessage } from '../../components/FeedbackMessage';
@@ -18,6 +18,7 @@ import type { StaffAppointment } from '../../types/api';
 import { useTheme } from '../../theme/ThemeContext';
 import { formatDateTime, formatDuration } from '../../utils/format';
 import { maskPlate } from '../../utils/plate';
+import { Alert } from '../../utils/confirmDialog';
 
 const SOURCE: Record<string, string> = { APP: 'Aplicativo', COUNTER: 'Balcão', PHONE: 'Telefone' };
 

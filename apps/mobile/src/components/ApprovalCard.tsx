@@ -1,7 +1,8 @@
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 import { formatCurrency } from '../utils/format';
 import { AppButton } from './AppButton';
+import { Alert } from '../utils/confirmDialog';
 
 interface ApprovalCardProps {
   description: string;

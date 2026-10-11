@@ -1,4 +1,4 @@
-import { Alert, Text } from 'react-native';
+import { Text } from 'react-native';
 import { AppButton } from '../../components/AppButton';
 import { FeedbackMessage } from '../../components/FeedbackMessage';
 import { PasswordInput } from '../../components/PasswordInput';
@@ -6,6 +6,7 @@ import { Screen } from '../../components/Screen';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { usePrivacy } from '../../hooks/useProfile';
 import { useTheme } from '../../theme/ThemeContext';
+import { Alert } from '../../utils/confirmDialog';
 
 export function PrivacyScreen() {
   const privacy = usePrivacy();

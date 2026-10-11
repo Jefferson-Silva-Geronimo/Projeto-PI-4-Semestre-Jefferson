@@ -5,7 +5,7 @@ import {
   updateProfileSchema,
 } from '@autocenter/contracts';
 import { useState } from 'react';
-import { Share } from 'react-native';
+import { Platform, Share } from 'react-native';
 import '../setupZod';
 import { useApi, useAuth } from '../contexts/AuthContext';
 import { useSubmit } from './useSubmit';
@@ -80,10 +80,18 @@ export function usePrivacy() {
   async function exportData() {
     await exportSubmit.run(async () => {
       const response = await api.get('/v1/auth/me/export');
-      await Share.share({
-        title: 'Meus dados — AutoCenter',
-        message: JSON.stringify(response.data, null, 2),
-      });
+      const json = JSON.stringify(response.data, null, 2);
+      if (Platform.OS === 'web') {
+        // Na web não há folha de compartilhamento: baixa o arquivo JSON.
+        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'meus-dados-autocenter.json';
+        link.click();
+        URL.revokeObjectURL(url);
+      } else {
+        await Share.share({ title: 'Meus dados — AutoCenter', message: json });
+      }
     });
   }
 

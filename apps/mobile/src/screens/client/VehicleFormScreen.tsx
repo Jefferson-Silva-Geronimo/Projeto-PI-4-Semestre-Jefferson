@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef } from 'react';
-import { Alert, type TextInput } from 'react-native';
+import { type TextInput } from 'react-native';
 import { AppButton } from '../../components/AppButton';
 import { AppTextField } from '../../components/AppTextField';
 import { ChoiceChips } from '../../components/ChoiceChips';
@@ -12,6 +12,7 @@ import { ScreenTitle } from '../../components/ScreenTitle';
 import { useVehicleForm } from '../../hooks/useVehicles';
 import { FUEL_LABEL, VEHICLE_CATEGORY_LABEL } from '../../i18n/labels';
 import type { ClientStackParamList } from '../../navigation/types';
+import { Alert } from '../../utils/confirmDialog';
 
 const categoryOptions = Object.entries(VEHICLE_CATEGORY_LABEL).map(([value, label]) => ({
   value,

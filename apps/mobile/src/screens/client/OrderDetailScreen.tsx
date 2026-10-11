@@ -1,6 +1,6 @@
 import { useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { AppButton } from '../../components/AppButton';
 import { FeedbackMessage } from '../../components/FeedbackMessage';
 import { ErrorState } from '../../components/ListState';
@@ -14,6 +14,7 @@ import { ORDER_STATUS_LABEL } from '../../i18n/labels';
 import type { ClientStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { formatDateTime, formatTime } from '../../utils/format';
+import { Alert } from '../../utils/confirmDialog';
 
 const FLOW = [
   { key: 'PENDING_PAYMENT', label: 'Aguardando pagamento' },

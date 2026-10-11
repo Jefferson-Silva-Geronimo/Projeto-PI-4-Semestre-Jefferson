@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { AppButton } from '../../components/AppButton';
 import { FeedbackMessage } from '../../components/FeedbackMessage';
 import { ErrorState } from '../../components/ListState';
@@ -14,6 +14,7 @@ import { useAppointment, useCancelAppointment } from '../../hooks/useAppointment
 import type { ClientStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { formatDateTime, formatDuration } from '../../utils/format';
+import { Alert } from '../../utils/confirmDialog';
 
 const FLOW = [
   { key: 'SCHEDULED', label: 'Agendado' },

@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { AppButton } from '../../components/AppButton';
 import { AppTextField } from '../../components/AppTextField';
 import { Card } from '../../components/Card';
@@ -28,6 +28,7 @@ import type { StaffStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { formatCurrency, formatDateTime } from '../../utils/format';
 import { maskPlate } from '../../utils/plate';
+import { Alert } from '../../utils/confirmDialog';
 
 const METHOD: Record<string, string> = {
   PIX: 'Pix',
