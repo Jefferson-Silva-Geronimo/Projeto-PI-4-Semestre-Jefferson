@@ -20,4 +20,5 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run audit:a11y
       - run: npm audit --omit=dev --audit-level=high
