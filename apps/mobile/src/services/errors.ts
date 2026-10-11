@@ -10,7 +10,20 @@ export interface AppApiError {
   details?: unknown;
 }
 
+function isAppApiError(error: unknown): error is AppApiError {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    typeof (error as AppApiError).code === 'string' &&
+    typeof (error as AppApiError).message === 'string' &&
+    !axios.isAxiosError(error) &&
+    !(error instanceof Error)
+  );
+}
+
+/** Idempotente: erros já traduzidos (vindos de mutações) passam sem alteração. */
 export function toApiError(error: unknown): AppApiError {
+  if (isAppApiError(error)) return error;
   if (axios.isAxiosError(error)) {
     if (!error.response) {
       return { code: 'NETWORK', message: errorMessage('NETWORK') };
