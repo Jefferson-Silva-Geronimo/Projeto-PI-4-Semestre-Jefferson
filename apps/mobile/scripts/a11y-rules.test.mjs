@@ -30,3 +30,7 @@ test('Image exige rótulo ou accessible={false}', () => {
 test('opacity em estado desabilitado é reprovado', () => {
   assert.deepEqual(rules('const disabledStyle = { opacity: 0.5 };'), ['A11Y-06']);
 });
+
+test('genéricos de TypeScript não são tratados como JSX', () => {
+  assert.deepEqual(rules('const ref = useRef<TextInput>(null);'), []);
+});

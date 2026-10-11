@@ -10,7 +10,8 @@ const TOUCHABLES = [
 /** Extrai as tags JSX abertas de um nome: devolve [{ tag, text, line }]. */
 function findOpeningTags(source, name) {
   const results = [];
-  const regex = new RegExp(`<${name}(?=[\\s/>])`, 'g');
+  // Lookbehind: ignora genéricos de TypeScript como useRef<TextInput>(null).
+  const regex = new RegExp(`(?<![\\w.])<${name}(?=[\\s/>])`, 'g');
   let match;
   while ((match = regex.exec(source)) !== null) {
     let depth = 0;
