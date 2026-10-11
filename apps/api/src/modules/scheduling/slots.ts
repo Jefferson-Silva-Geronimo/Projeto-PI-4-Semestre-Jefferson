@@ -102,3 +102,35 @@ export function pickBay(
 export function roundUpToStep(minutes: number, step: number): number {
   return Math.ceil(minutes / step) * step;
 }
+
+/**
+ * Walk-in (BR-12): primeiro instante a partir de `from` em que algum box compatível fica livre.
+ * Os candidatos são `from` e o fim (+ buffer) de cada ocupação.
+ */
+export function earliestStart(options: {
+  bays: BayAvailability[];
+  from: Date;
+  durationMinutes: number;
+  bufferMinutes: number;
+  vehicleBusy?: Interval[];
+}): Date | null {
+  const { bays, from, durationMinutes, bufferMinutes, vehicleBusy = [] } = options;
+  const candidates = new Map<number, Date>([[from.getTime(), from]]);
+  for (const bay of bays) {
+    for (const busy of bay.busy) {
+      const t = busy.end.getTime() + bufferMinutes * MINUTE;
+      if (t > from.getTime()) candidates.set(t, new Date(t));
+    }
+    for (const window of bay.windows) {
+      if (window.start > from) candidates.set(window.start.getTime(), window.start);
+    }
+  }
+
+  const sorted = [...candidates.values()].sort((a, b) => a.getTime() - b.getTime());
+  for (const start of sorted) {
+    const own: Interval = { start, end: new Date(start.getTime() + durationMinutes * MINUTE) };
+    if (vehicleBusy.some((busy) => overlaps(own, busy))) continue;
+    if (bays.some((bay) => isBayFree(bay, start, durationMinutes, bufferMinutes))) return start;
+  }
+  return null;
+}

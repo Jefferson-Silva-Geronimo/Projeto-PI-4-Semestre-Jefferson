@@ -20,6 +20,7 @@ import {
   type BayAvailability,
   type Interval,
   computeSlots,
+  earliestStart,
   pickBay,
   roundUpToStep,
 } from './slots.js';
@@ -524,7 +525,90 @@ export function createSchedulingService({
     return result.count;
   }
 
+  /**
+   * RF-AGE-09 / BR-12: atendimento sem hora marcada. Reserva o primeiro box compatível que ficar
+   * livre (agora, ou ao fim do último serviço à frente) como agendamento de balcão.
+   */
+  async function createWalkIn(
+    actor: Actor,
+    input: { customerId: string; vehicleId: string; serviceIds: string[]; notes?: string },
+  ) {
+    const config = await settings.get();
+    const customer = await prisma.user.findFirst({
+      where: { id: input.customerId, role: 'CLIENTE', deletedAt: null, active: true },
+      select: { id: true },
+    });
+    if (!customer) throw new AppError('Cliente não encontrado.', 404, 'NOT_FOUND');
+
+    try {
+      return await withRetry(() =>
+        prisma.$transaction(
+          async (tx) => {
+            const booking = await resolveBooking(
+              tx,
+              input.vehicleId,
+              input.serviceIds,
+              input.customerId,
+              config,
+            );
+            const current = now();
+            const from = new Date(Math.ceil(current.getTime() / 60_000) * 60_000);
+
+            const day = await loadDay(tx, {
+              date: toLocalDate(current, config.timezone),
+              zone: config.timezone,
+              bayType: booking.bayType,
+              bufferMinutes: config.bufferMinutes,
+              vehicleId: booking.vehicle.id,
+            });
+            if (!day) {
+              throw new AppError('A loja está fechada hoje.', 409, 'STORE_CLOSED');
+            }
+
+            const startsAt = earliestStart({
+              bays: day.bays,
+              from,
+              durationMinutes: booking.durationMinutes,
+              bufferMinutes: config.bufferMinutes,
+              vehicleBusy: day.vehicleBusy,
+            });
+            if (!startsAt) {
+              throw new AppError('Não há capacidade para atender hoje.', 409, 'NO_CAPACITY_TODAY');
+            }
+
+            const bay = pickBay(day.bays, startsAt, booking.durationMinutes, config.bufferMinutes);
+            if (!bay) throw slotUnavailable();
+
+            const appointment = await tx.appointment.create({
+              data: {
+                customerId: input.customerId,
+                vehicleId: booking.vehicle.id,
+                bayId: bay.bayId,
+                source: 'COUNTER',
+                startsAt,
+                endsAt: new Date(startsAt.getTime() + booking.durationMinutes * 60_000),
+                durationMinutes: booking.durationMinutes,
+                totalInCents: booking.totalInCents,
+                status: 'CONFIRMED',
+                notes: input.notes,
+                createdById: actor.id,
+                items: { create: booking.items },
+              },
+              include: appointmentInclude,
+            });
+            return { appointment: toStaffDto(appointment), startsAt, immediate: startsAt <= from };
+          },
+          { isolationLevel: 'Serializable' },
+        ),
+      );
+    } catch (error) {
+      if (isOverlapViolation(error)) throw slotUnavailable();
+      throw error;
+    }
+  }
+
   return {
+    createWalkIn,
     getAvailability,
     create,
     createByStaff,

@@ -22,7 +22,8 @@ export const appointmentTransitions: Record<AppointmentState, AppointmentState[]
   SCHEDULED: ['CONFIRMED', 'CANCELLED'],
   CONFIRMED: ['CHECKED_IN', 'CANCELLED', 'NO_SHOW'],
   CHECKED_IN: ['IN_PROGRESS', 'CANCELLED'],
-  IN_PROGRESS: ['COMPLETED'],
+  // CANCELLED em andamento: necessário quando a OS é cancelada depois de iniciada (ADR 0004).
+  IN_PROGRESS: ['COMPLETED', 'CANCELLED'],
   COMPLETED: [],
   CANCELLED: [],
   NO_SHOW: [],
