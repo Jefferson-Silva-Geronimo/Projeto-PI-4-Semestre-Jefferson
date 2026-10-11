@@ -1,0 +1,20 @@
+# Desenvolvimento: só o banco em contêiner; a API roda local com `npm run dev -w @autocenter/api`.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: autocenter
+      POSTGRES_PASSWORD: autocenter
+      POSTGRES_DB: autocenter
+    ports:
+      - '5432:5432'
+    volumes:
+      - db_data_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U autocenter']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data_dev:
