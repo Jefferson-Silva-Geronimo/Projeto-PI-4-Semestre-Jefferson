@@ -24,6 +24,10 @@ export function createStaffCustomersRouter({ service, authenticate }: Deps): Rou
   const router = Router();
   const guard = [authenticate, requireRole('ATENDENTE', 'ADMIN')];
 
+  router.get('/technicians', ...guard, async (_req, res) => {
+    res.json({ data: await service.technicians() });
+  });
+
   router.get(
     '/customers',
     ...guard,

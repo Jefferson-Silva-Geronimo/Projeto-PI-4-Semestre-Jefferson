@@ -79,6 +79,34 @@ describe('clientes (equipe)', () => {
     ).toBe(403);
   });
 
+  it('lista técnicos ativos para atribuição, só para atendente e admin', async () => {
+    await createUser('ATENDENTE', 'at@x.com');
+    await createUser('TECNICO', 'tec@x.com', 'Técnico Ativo');
+    const inactive = await createUser('TECNICO', 'tec2@x.com', 'Técnico Inativo');
+    await prisma.user.update({ where: { id: inactive.id }, data: { active: false } });
+    await createUser('CLIENTE', 'cli@x.com');
+
+    const res = await request(app)
+      .get('/v1/staff/technicians')
+      .set(await login('at@x.com'));
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((t: { name: string }) => t.name)).toEqual(['Técnico Ativo']);
+    expect(
+      (
+        await request(app)
+          .get('/v1/staff/technicians')
+          .set(await login('cli@x.com'))
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .get('/v1/staff/technicians')
+          .set(await login('tec@x.com'))
+      ).status,
+    ).toBe(403);
+  });
+
   it('cadastra cliente de balcão sem senha, que não consegue entrar', async () => {
     await createUser('ATENDENTE', 'at@x.com');
     const at = await login('at@x.com');

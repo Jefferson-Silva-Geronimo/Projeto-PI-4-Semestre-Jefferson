@@ -54,6 +54,15 @@ export function createCustomersService({ prisma }: { prisma: PrismaClient }) {
     return toPaginated(rows, total, query);
   }
 
+  /** Técnicos ativos para atribuição de OS (atendente e admin). */
+  async function technicians() {
+    return prisma.user.findMany({
+      where: { role: 'TECNICO', active: true, deletedAt: null },
+      select: { id: true, name: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   async function get(id: string) {
     const customer = await prisma.user.findFirst({
       where: { id, role: 'CLIENTE', deletedAt: null },
@@ -143,6 +152,7 @@ export function createCustomersService({ prisma }: { prisma: PrismaClient }) {
 
   return {
     search,
+    technicians,
     get,
     createGuest,
     listReminders,
