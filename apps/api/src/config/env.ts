@@ -38,11 +38,23 @@ const envSchema = z
     /** Link base do e-mail de redefinição; o app abre via deep link. */
     APP_RESET_URL: z.string().default('autocenter://reset-password'),
     /** Integração de e-mail (opcional): sem chave, o envio apenas registra no log em desenvolvimento. */
+    /** Mercado Pago (opcional até o negócio informar as credenciais). */
+    MERCADOPAGO_ACCESS_TOKEN: z.string().min(1).optional(),
+    MERCADOPAGO_WEBHOOK_SECRET: z.string().min(1).optional(),
+    MERCADOPAGO_RETURN_URL: z.string().default('autocenter://payment-return'),
+    MERCADOPAGO_WEBHOOK_URL: z.string().optional(),
     EMAIL_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().min(3).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production') {
+      if (env.MERCADOPAGO_ACCESS_TOKEN && !env.MERCADOPAGO_WEBHOOK_SECRET) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['MERCADOPAGO_WEBHOOK_SECRET'],
+          message: 'Informe MERCADOPAGO_WEBHOOK_SECRET para validar a assinatura do webhook.',
+        });
+      }
       if (env.BCRYPT_COST < 12) {
         ctx.addIssue({
           code: 'custom',
