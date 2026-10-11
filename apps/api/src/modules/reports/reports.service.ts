@@ -14,6 +14,8 @@ export interface Report {
   rows: Record<string, string | number | null>[];
 }
 
+const BOM = String.fromCharCode(0xfeff);
+
 /** Escapa para CSV com `;` (Excel pt-BR) e BOM, para acentos corretos. */
 export function toCsv(report: Report): string {
   const escape = (value: string | number | null) => {
@@ -24,7 +26,7 @@ export function toCsv(report: Report): string {
   const lines = report.rows.map((row) =>
     report.columns.map((c) => escape(row[c.key] ?? null)).join(';'),
   );
-  return `﻿${[header, ...lines].join('\r\n')}\r\n`;
+  return `${BOM}${[header, ...lines].join('\r\n')}\r\n`;
 }
 
 export function createReportsService({
