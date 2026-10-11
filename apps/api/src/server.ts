@@ -2,6 +2,7 @@ import { createApp } from './app.js';
 import { parseEnv } from './config/env.js';
 import { createLogger } from './config/logger.js';
 import { createPrismaClient } from './database/prisma.js';
+import { createEmailSender } from './integrations/email/email.js';
 
 const env = parseEnv();
 const logger = createLogger(env);
@@ -10,6 +11,8 @@ const prisma = createPrismaClient(env.DATABASE_URL);
 const app = createApp({
   env,
   logger,
+  prisma,
+  emailSender: createEmailSender(env, logger),
   health: {
     checkReadiness: async () => {
       await prisma.$queryRaw`SELECT 1`;

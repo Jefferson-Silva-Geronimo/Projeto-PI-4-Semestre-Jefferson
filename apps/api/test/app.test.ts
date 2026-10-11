@@ -2,16 +2,19 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { createLogger } from '../src/config/logger.js';
+import { FakeEmailSender, testEnv } from './setup/app.js';
+import { prisma } from './setup/db.js';
 
-const env = {
-  CORS_ORIGINS: ['http://localhost:8081'],
-  TRUST_PROXY: false,
-  NODE_ENV: 'test' as const,
-};
-const logger = createLogger({ LOG_LEVEL: 'silent', NODE_ENV: 'test' });
+const env = testEnv();
 
 function build(checkReadiness: () => Promise<void> = async () => undefined) {
-  return createApp({ env, logger, health: { checkReadiness } });
+  return createApp({
+    env,
+    logger: createLogger(env),
+    prisma,
+    emailSender: new FakeEmailSender(),
+    health: { checkReadiness },
+  });
 }
 
 describe('infraestrutura da API', () => {

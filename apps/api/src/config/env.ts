@@ -28,9 +28,23 @@ const envSchema = z
       ),
     TRUST_PROXY: booleanString,
     APP_TIMEZONE: z.string().default('America/Sao_Paulo'),
+    BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
+    TERMS_VERSION: z.string().default('1.0'),
+    /** Link base do e-mail de redefinição; o app abre via deep link. */
+    APP_RESET_URL: z.string().default('autocenter://reset-password'),
+    /** Integração de e-mail (opcional): sem chave, o envio apenas registra no log em desenvolvimento. */
+    EMAIL_API_KEY: z.string().min(1).optional(),
+    EMAIL_FROM: z.string().min(3).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production') {
+      if (env.BCRYPT_COST < 12) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['BCRYPT_COST'],
+          message: 'Em produção, BCRYPT_COST deve ser ao menos 12.',
+        });
+      }
       if (env.CORS_ORIGINS.length === 0 || env.CORS_ORIGINS.includes('*')) {
         ctx.addIssue({
           code: 'custom',
@@ -45,7 +59,11 @@ export type Env = z.infer<typeof envSchema>;
 
 /** Valida as variáveis de ambiente; lança erro descritivo se inválidas. */
 export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const result = envSchema.safeParse(source);
+  // Variáveis vazias (ex.: EMAIL_API_KEY=) valem como ausentes.
+  const cleaned = Object.fromEntries(
+    Object.entries(source).filter(([, value]) => value !== undefined && value !== ''),
+  );
+  const result = envSchema.safeParse(cleaned);
   if (!result.success) {
     const problems = result.error.issues
       .map((issue) => `${issue.path.join('.') || 'env'}: ${issue.message}`)
