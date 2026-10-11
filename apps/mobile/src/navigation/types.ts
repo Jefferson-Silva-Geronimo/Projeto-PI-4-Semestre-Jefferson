@@ -84,4 +84,5 @@ export type StaffStackParamList = {
   Team: undefined;
   TeamForm: { id?: string } | undefined;
   AuditLog: undefined;
+  Reports: undefined;
 };

@@ -12,6 +12,7 @@ import { createScheduleConfigService } from './modules/schedule-config/schedule-
 import { createSchedulingService } from './modules/scheduling/scheduling.service.js';
 import { createServicesService } from './modules/services/services.service.js';
 import { createStaffService } from './modules/staff/staff.service.js';
+import { createReportsService } from './modules/reports/reports.service.js';
 import { createRemindersService } from './modules/reminders/reminders.service.js';
 import { createCartService } from './modules/store/cart.service.js';
 import { createOrdersService } from './modules/store/orders.service.js';
@@ -61,6 +62,7 @@ export function createContainer({
     cart: createCartService({ prisma }),
     customers: createCustomersService({ prisma }),
     reminders: createRemindersService({ prisma, settings, now }),
+    reports: createReportsService({ prisma, settings, now }),
     push,
     dashboard: createDashboardService({ prisma, settings, now }),
   };

@@ -59,6 +59,7 @@ export function MoreScreen() {
           />
           <LinkButton title="Datas fechadas" onPress={() => navigation.navigate('Exceptions')} />
           <LinkButton title="Políticas" onPress={() => navigation.navigate('Policies')} />
+          <LinkButton title="Relatórios" onPress={() => navigation.navigate('Reports')} />
           <LinkButton title="Auditoria" onPress={() => navigation.navigate('AuditLog')} />
         </>
       ) : null}

@@ -35,6 +35,7 @@ import {
   createAdminServicesRouter,
   createServicesRouter,
 } from './modules/services/services.routes.js';
+import { createReportsRouter } from './modules/reports/reports.routes.js';
 import { createStaffRouter } from './modules/staff/staff.routes.js';
 import {
   createAdminProductsRouter,
@@ -159,6 +160,7 @@ export function createApp(deps: AppDeps): Express {
   // Administração (prefixos próprios; o guard ADMIN fica em cada router)
   v1.use('/admin/staff', createStaffRouter({ service: c.staff, authenticate }));
   v1.use('/admin/services', createAdminServicesRouter({ service: c.services, authenticate }));
+  v1.use('/admin/reports', createReportsRouter({ service: c.reports, authenticate }));
   v1.use('/admin/audit-logs', createAuditLogsRouter({ service: c.customers, authenticate }));
   v1.use('/admin/products', createAdminProductsRouter({ service: c.products, authenticate }));
   const configDeps = { service: c.scheduleConfig, settings: c.settings, authenticate };

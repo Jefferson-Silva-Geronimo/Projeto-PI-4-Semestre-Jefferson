@@ -12,6 +12,7 @@ import {
   ExceptionsScreen,
   PoliciesScreen,
 } from '../screens/admin/ScheduleAdminScreens';
+import { ReportsScreen } from '../screens/admin/ReportsScreen';
 import { AdminServicesScreen, ServiceFormScreen } from '../screens/admin/ServicesAdminScreens';
 import { AuditLogScreen, TeamFormScreen, TeamScreen } from '../screens/admin/TeamAuditScreens';
 import { TermsScreen } from '../screens/auth/TermsScreen';
@@ -186,6 +187,7 @@ export function StaffNavigator() {
       <Stack.Screen name="Policies" component={PoliciesScreen} options={{ title: 'Políticas' }} />
       <Stack.Screen name="Team" component={TeamScreen} options={{ title: 'Equipe' }} />
       <Stack.Screen name="TeamForm" component={TeamFormScreen} options={{ title: 'Nova pessoa' }} />
+      <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Relatórios' }} />
       <Stack.Screen name="AuditLog" component={AuditLogScreen} options={{ title: 'Auditoria' }} />
     </Stack.Navigator>
   );
