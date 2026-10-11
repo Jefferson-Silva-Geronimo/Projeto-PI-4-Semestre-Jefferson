@@ -8,6 +8,19 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: autocenter
+          POSTGRES_PASSWORD: autocenter
+          POSTGRES_DB: autocenter_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U autocenter" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://autocenter:autocenter@localhost:5432/autocenter_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,6 +29,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build -w @autocenter/contracts
+      - run: npx prisma validate
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://x
+      - run: npx prisma generate
+        working-directory: apps/api
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck

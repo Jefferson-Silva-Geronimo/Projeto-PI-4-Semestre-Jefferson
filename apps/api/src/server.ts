@@ -1,15 +1,20 @@
 import { createApp } from './app.js';
 import { parseEnv } from './config/env.js';
 import { createLogger } from './config/logger.js';
+import { createPrismaClient } from './database/prisma.js';
 
 const env = parseEnv();
 const logger = createLogger(env);
+const prisma = createPrismaClient(env.DATABASE_URL);
 
 const app = createApp({
   env,
   logger,
-  // Substituído pela checagem real do banco quando o Prisma entrar (Fase 1).
-  health: { checkReadiness: async () => undefined },
+  health: {
+    checkReadiness: async () => {
+      await prisma.$queryRaw`SELECT 1`;
+    },
+  },
 });
 
 const server = app.listen(env.PORT, () => {
@@ -18,7 +23,9 @@ const server = app.listen(env.PORT, () => {
 
 function shutdown(signal: string): void {
   logger.info({ signal }, 'Encerrando servidor');
-  server.close(() => process.exit(0));
+  server.close(() => {
+    void prisma.$disconnect().finally(() => process.exit(0));
+  });
   setTimeout(() => process.exit(1), 10_000).unref();
 }
 
