@@ -2,7 +2,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { createLogger } from '../src/config/logger.js';
-import { FakeEmailSender, testEnv } from './setup/app.js';
+import { FakeEmailSender, FakeGateway, testEnv } from './setup/app.js';
 import { prisma } from './setup/db.js';
 
 const env = testEnv();
@@ -13,6 +13,7 @@ function build(checkReadiness: () => Promise<void> = async () => undefined) {
     logger: createLogger(env),
     prisma,
     emailSender: new FakeEmailSender(),
+    gateway: new FakeGateway(),
     health: { checkReadiness },
   });
 }

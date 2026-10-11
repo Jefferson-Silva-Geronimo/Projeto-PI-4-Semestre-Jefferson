@@ -1,21 +1,27 @@
 import { createApp } from './app.js';
 import { parseEnv } from './config/env.js';
 import { createLogger } from './config/logger.js';
+import { createContainer } from './container.js';
 import { createPrismaClient } from './database/prisma.js';
-import { createSettingsService } from './config/settings.js';
-import { startJobs } from './jobs/scheduler.js';
-import { createSchedulingService } from './modules/scheduling/scheduling.service.js';
 import { createEmailSender } from './integrations/email/email.js';
+import { createPaymentGateway } from './integrations/payments/gateway.js';
+import { startJobs } from './jobs/scheduler.js';
 
 const env = parseEnv();
 const logger = createLogger(env);
 const prisma = createPrismaClient(env.DATABASE_URL);
+const emailSender = createEmailSender(env, logger);
+const gateway = createPaymentGateway(env, logger);
+
+const container = createContainer({ env, logger, prisma, emailSender, gateway });
 
 const app = createApp({
   env,
   logger,
   prisma,
-  emailSender: createEmailSender(env, logger),
+  emailSender,
+  gateway,
+  container,
   health: {
     checkReadiness: async () => {
       await prisma.$queryRaw`SELECT 1`;
@@ -23,13 +29,7 @@ const app = createApp({
   },
 });
 
-const stopJobs = env.JOBS_ENABLED
-  ? startJobs({
-      prisma,
-      logger,
-      scheduling: createSchedulingService({ prisma, settings: createSettingsService({ prisma }) }),
-    })
-  : () => undefined;
+const stopJobs = env.JOBS_ENABLED ? startJobs({ prisma, logger, container }) : () => undefined;
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, 'API iniciada');

@@ -387,15 +387,12 @@ describe('ordem de serviço', () => {
   it('aprovação por telefone exige observação e fica auditada', async () => {
     const w = await world();
     const wo = (await checkIn(w, (await confirmedAppointment(w)).id)).body;
-    const fee = await request(app)
-      .post(`/v1/staff/work-orders/${wo.id}/items`)
-      .set(w.at)
-      .send({
-        kind: 'FEE',
-        description: 'Descarte de óleo',
-        unitPriceInCents: 2000,
-        requiresApproval: true,
-      });
+    const fee = await request(app).post(`/v1/staff/work-orders/${wo.id}/items`).set(w.at).send({
+      kind: 'FEE',
+      description: 'Descarte de óleo',
+      unitPriceInCents: 2000,
+      requiresApproval: true,
+    });
     const item = fee.body.items.find((i: { kind: string }) => i.kind === 'FEE');
     const url = `/v1/staff/work-orders/${wo.id}/items/${item.id}/approve-manually`;
 

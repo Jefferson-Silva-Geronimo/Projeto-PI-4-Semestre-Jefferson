@@ -5,60 +5,65 @@ import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import type { Env } from './config/env.js';
+import { createContainer, type Container } from './container.js';
 import type { EmailSender } from './integrations/email/email.js';
-import { createAuthenticate } from './middlewares/auth.js';
+import type { PaymentGateway } from './integrations/payments/gateway.js';
+import { createAuthenticate, requireRole } from './middlewares/auth.js';
 import { createErrorMiddleware, createNotFoundHandler } from './middlewares/error.js';
 import { requestId } from './middlewares/requestId.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
-import { createAuthService } from './modules/auth/auth.service.js';
-import { createStaffRouter } from './modules/staff/staff.routes.js';
-import { createStaffService } from './modules/staff/staff.service.js';
-import {
-  createStaffVehiclesRouter,
-  createVehiclesRouter,
-} from './modules/vehicles/vehicles.routes.js';
-import { createVehiclesService } from './modules/vehicles/vehicles.service.js';
-import {
-  createAdminServicesRouter,
-  createServicesRouter,
-} from './modules/services/services.routes.js';
-import { createServicesService } from './modules/services/services.service.js';
-import { createSettingsService } from './config/settings.js';
-import {
-  createAppointmentsRouter,
-  createAvailabilityRouter,
-  createStaffAppointmentsRouter,
-} from './modules/scheduling/scheduling.routes.js';
-import { createSchedulingService } from './modules/scheduling/scheduling.service.js';
+import { createHealthRouter, type HealthDeps } from './modules/health/health.routes.js';
+import { createNotificationsRouter } from './modules/notifications/notifications.routes.js';
 import {
   createBaysRouter,
   createBusinessHoursRouter,
   createScheduleExceptionsRouter,
   createSettingsRouter,
 } from './modules/schedule-config/schedule-config.routes.js';
-import { createScheduleConfigService } from './modules/schedule-config/schedule-config.service.js';
-import { createNotificationsRouter } from './modules/notifications/notifications.routes.js';
+import {
+  createAppointmentsRouter,
+  createAvailabilityRouter,
+  createStaffAppointmentsRouter,
+} from './modules/scheduling/scheduling.routes.js';
+import {
+  createAdminServicesRouter,
+  createServicesRouter,
+} from './modules/services/services.routes.js';
+import { createStaffRouter } from './modules/staff/staff.routes.js';
+import {
+  createAdminProductsRouter,
+  createCartRouter,
+  createOrdersRouter,
+  createPaymentsRouter,
+  createProductsRouter,
+  createStaffOrdersRouter,
+} from './modules/store/store.routes.js';
+import {
+  createStaffVehiclesRouter,
+  createVehiclesRouter,
+} from './modules/vehicles/vehicles.routes.js';
 import {
   createStaffWorkOrdersRouter,
   createWorkOrdersRouter,
 } from './modules/work-orders/work-orders.routes.js';
-import { createWorkOrdersService } from './modules/work-orders/work-orders.service.js';
-import { createHealthRouter, type HealthDeps } from './modules/health/health.routes.js';
 
 export interface AppDeps {
   env: Env;
   logger: Logger;
   prisma: PrismaClient;
   emailSender: EmailSender;
+  gateway: PaymentGateway;
   health: HealthDeps;
   /** Relógio injetável (testes); padrão: Date atual. */
   now?: () => Date;
+  /** Container já montado (usado pelo servidor para compartilhar serviços com os jobs). */
+  container?: Container;
 }
 
-function limiter(options: { windowMs: number; limit: number; testLimit?: number; env: Env }) {
+function limiter(options: { windowMs: number; limit: number; env: Env }) {
   return rateLimit({
     windowMs: options.windowMs,
-    limit: options.env.NODE_ENV === 'test' ? (options.testLimit ?? 10_000) : options.limit,
+    limit: options.env.NODE_ENV === 'test' ? 10_000 : options.limit,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     handler: (_req, res) => {
@@ -73,9 +78,11 @@ function limiter(options: { windowMs: number; limit: number; testLimit?: number;
 }
 
 /** Monta o Express pela fábrica (sem singletons) para facilitar testes. */
-export function createApp({ env, logger, prisma, emailSender, health, now }: AppDeps): Express {
-  const app: Express = express();
+export function createApp(deps: AppDeps): Express {
+  const { env, logger, prisma, health } = deps;
+  const c = deps.container ?? createContainer(deps);
 
+  const app: Express = express();
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
 
@@ -97,45 +104,54 @@ export function createApp({ env, logger, prisma, emailSender, health, now }: App
   const authenticate = createAuthenticate({ prisma, jwtSecret: env.JWT_SECRET });
   const v1 = express.Router();
 
+  // Identidade
   v1.use(
     '/auth',
     createAuthRouter({
-      service: createAuthService({ prisma, env, emailSender, logger }),
+      service: c.auth,
       authenticate,
       credentialsLimiter: limiter({ windowMs: 15 * 60_000, limit: 20, env }),
       recoveryLimiter: limiter({ windowMs: 30 * 60_000, limit: 10, env }),
     }),
   );
-
-  v1.use(
-    '/admin/staff',
-    createStaffRouter({
-      service: createStaffService({ prisma, bcryptCost: env.BCRYPT_COST }),
-      authenticate,
-    }),
-  );
-
-  const vehicles = createVehiclesService({ prisma });
-  v1.use('/vehicles', createVehiclesRouter({ service: vehicles, authenticate, prisma }));
-  v1.use('/staff', createStaffVehiclesRouter({ service: vehicles, authenticate, prisma }));
-
-  const services = createServicesService({ prisma });
-  v1.use('/services', createServicesRouter({ service: services, authenticate }));
-  v1.use('/admin/services', createAdminServicesRouter({ service: services, authenticate }));
-
-  const settings = createSettingsService({ prisma });
-  const scheduling = createSchedulingService({ prisma, settings, now });
-  v1.use('/availability', createAvailabilityRouter({ service: scheduling, authenticate }));
-  v1.use('/appointments', createAppointmentsRouter({ service: scheduling, authenticate }));
-  v1.use('/staff', createStaffAppointmentsRouter({ service: scheduling, authenticate }));
-
-  const workOrders = createWorkOrdersService({ prisma, settings, scheduling, now });
-  v1.use('/work-orders', createWorkOrdersRouter({ service: workOrders, authenticate }));
-  v1.use('/staff', createStaffWorkOrdersRouter({ service: workOrders, authenticate }));
   v1.use('/notifications', createNotificationsRouter({ prisma, authenticate }));
 
-  const scheduleConfig = createScheduleConfigService({ prisma });
-  const configDeps = { service: scheduleConfig, settings, authenticate };
+  // Cadastros do cliente e catálogo
+  v1.use('/vehicles', createVehiclesRouter({ service: c.vehicles, authenticate, prisma }));
+  v1.use('/services', createServicesRouter({ service: c.services, authenticate }));
+
+  // Agenda e ordens de serviço
+  v1.use('/availability', createAvailabilityRouter({ service: c.scheduling, authenticate }));
+  v1.use('/appointments', createAppointmentsRouter({ service: c.scheduling, authenticate }));
+  v1.use('/work-orders', createWorkOrdersRouter({ service: c.workOrders, authenticate }));
+
+  // Loja
+  v1.use('/products', createProductsRouter({ service: c.products, authenticate }));
+  v1.use('/cart', createCartRouter({ service: c.cart, authenticate }));
+  v1.use('/orders', createOrdersRouter({ service: c.orders, authenticate }));
+  v1.use('/payments', createPaymentsRouter({ orders: c.orders, gateway: c.gateway, authenticate }));
+
+  // Equipe: routers compartilham /staff, então cada rota tem o seu guard.
+  v1.use('/staff', createStaffVehiclesRouter({ service: c.vehicles, authenticate, prisma }));
+  v1.use('/staff', createStaffAppointmentsRouter({ service: c.scheduling, authenticate }));
+  v1.use('/staff', createStaffWorkOrdersRouter({ service: c.workOrders, authenticate }));
+  v1.use('/staff', createStaffOrdersRouter({ service: c.orders, authenticate }));
+  const dashboard = express.Router();
+  dashboard.get(
+    '/dashboard',
+    authenticate,
+    requireRole('TECNICO', 'ATENDENTE', 'ADMIN'),
+    async (req, res) => {
+      res.json(await c.dashboard.get(req.user!));
+    },
+  );
+  v1.use('/staff', dashboard);
+
+  // Administração (prefixos próprios; o guard ADMIN fica em cada router)
+  v1.use('/admin/staff', createStaffRouter({ service: c.staff, authenticate }));
+  v1.use('/admin/services', createAdminServicesRouter({ service: c.services, authenticate }));
+  v1.use('/admin/products', createAdminProductsRouter({ service: c.products, authenticate }));
+  const configDeps = { service: c.scheduleConfig, settings: c.settings, authenticate };
   v1.use('/admin/bays', createBaysRouter(configDeps));
   v1.use('/admin/business-hours', createBusinessHoursRouter(configDeps));
   v1.use('/admin/schedule-exceptions', createScheduleExceptionsRouter(configDeps));
