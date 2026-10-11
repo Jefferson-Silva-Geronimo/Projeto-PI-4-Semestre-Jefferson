@@ -6,9 +6,10 @@ import { ScreenTitle } from '../components/ScreenTitle';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
 import { AuthNavigator } from './AuthNavigator';
+import { ClientNavigator } from './ClientNavigator';
 
-/** Provisório: substituído pelos navegadores de cliente e equipe nas próximas etapas. */
-function SignedInPlaceholder() {
+/** Provisório: a equipe ganha o navegador próprio nas próximas etapas. */
+function StaffPlaceholder() {
   const { user, signOut } = useAuth();
   const { colors } = useTheme();
   return (
@@ -24,7 +25,7 @@ function SignedInPlaceholder() {
 
 /** Escolhe o navegador pelo estado da sessão e pelo papel do usuário. */
 export function RootNavigator() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
 
   if (status === 'loading') {
     return (
@@ -34,5 +35,5 @@ export function RootNavigator() {
     );
   }
   if (status === 'signedOut') return <AuthNavigator />;
-  return <SignedInPlaceholder />;
+  return user?.role === 'CLIENTE' ? <ClientNavigator /> : <StaffPlaceholder />;
 }

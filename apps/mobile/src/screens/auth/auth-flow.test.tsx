@@ -95,7 +95,8 @@ describe('fluxo de acesso', () => {
     fireEvent.changeText(screen.getByLabelText('Senha'), 'senha-segura-123');
     fireEvent.press(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByText('Olá, Maria Silva', {}, SLOW)).toBeTruthy();
+    // O cliente entra na Home do app (saudação com o primeiro nome).
+    expect(await screen.findByText('Olá, Maria', {}, SLOW)).toBeTruthy();
     const login = requests.find((r) => r.url.endsWith('/v1/auth/login'));
     expect(login?.body).toEqual({ email: 'maria@example.com', password: 'senha-segura-123' });
     expect((await storage.load())?.user.id).toBe('u1');
