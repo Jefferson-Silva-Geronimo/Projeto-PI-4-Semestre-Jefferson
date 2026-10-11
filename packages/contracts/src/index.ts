@@ -6,3 +6,4 @@ export * from './staff.js';
 export * from './service.js';
 export * from './schedule.js';
 export * from './appointment.js';
+export * from './workorder.js';
