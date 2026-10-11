@@ -78,3 +78,8 @@ export const staffAgendaQuerySchema = z
   .object({ date: localDateSchema, bayId: z.uuid().optional() })
   .strict();
 export type StaffAgendaQuery = z.infer<typeof staffAgendaQuerySchema>;
+
+export const rescheduleAppointmentSchema = z
+  .object({ startsAt: z.iso.datetime({ message: 'Horário inválido.' }) })
+  .strict();
+export type RescheduleAppointmentInput = z.infer<typeof rescheduleAppointmentSchema>;

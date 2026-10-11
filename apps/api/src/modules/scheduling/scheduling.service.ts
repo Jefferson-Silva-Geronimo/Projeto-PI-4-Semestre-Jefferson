@@ -153,6 +153,7 @@ export function createSchedulingService({
     client: Client,
     params: {
       date: string;
+      excludeId?: string;
       zone: string;
       bayType: BayType;
       bufferMinutes: number;
@@ -189,6 +190,7 @@ export function createSchedulingService({
     const appointments = await client.appointment.findMany({
       where: {
         status: { in: ACTIVE_STATUSES },
+        ...(params.excludeId ? { id: { not: params.excludeId } } : {}),
         startsAt: { lt: horizon.end },
         endsAt: { gt: horizon.start },
         OR: [{ bayId: { in: bays.map((b) => b.id) } }, { vehicleId: params.vehicleId }],
@@ -456,6 +458,111 @@ export function createSchedulingService({
     return toClientDto(updated);
   }
 
+  /**
+   * RF-AGE-05: remarca mantendo os serviços. É uma única transação: o horário antigo só é
+   * liberado se o novo for aceito (não há momento sem agendamento).
+   */
+  async function reschedule(actor: Actor, id: string, startsAtIso: string) {
+    const config = await settings.get();
+    const startsAt = new Date(startsAtIso);
+    const staff = isStaff(actor);
+
+    try {
+      const updated = await withRetry(() =>
+        prisma.$transaction(
+          async (tx) => {
+            const current = await tx.appointment.findFirst({
+              where: { id, ...(staff ? {} : { customerId: actor.id }) },
+              include: { items: true },
+            });
+            if (!current) throw new AppError('Agendamento não encontrado.', 404, 'NOT_FOUND');
+            if (current.status !== 'SCHEDULED' && current.status !== 'CONFIRMED') {
+              throw new AppError(
+                'Só é possível remarcar agendamentos ainda não iniciados.',
+                409,
+                'INVALID_APPOINTMENT_TRANSITION',
+              );
+            }
+            if (!staff) {
+              const limit = new Date(
+                current.startsAt.getTime() - config.cancelWindowHours * 60 * 60_000,
+              );
+              if (now() > limit) {
+                throw new AppError(
+                  'O prazo para remarcar pelo app terminou. Entre em contato com a loja.',
+                  409,
+                  'CANCEL_WINDOW_CLOSED',
+                  { storePhone: config.storePhone },
+                );
+              }
+            }
+
+            const services = await tx.service.findMany({
+              where: { id: { in: current.items.map((item) => item.serviceId) } },
+              select: { bayType: true },
+            });
+            const bayType = services[0]?.bayType;
+            if (!bayType) throw new AppError('Serviço não encontrado.', 404, 'NOT_FOUND');
+
+            const endsAt = new Date(startsAt.getTime() + current.durationMinutes * 60_000);
+            const vehicleConflict = await tx.appointment.count({
+              where: {
+                id: { not: id },
+                vehicleId: current.vehicleId,
+                status: { in: ACTIVE_STATUSES },
+                startsAt: { lt: endsAt },
+                endsAt: { gt: startsAt },
+              },
+            });
+            if (vehicleConflict > 0) {
+              throw new AppError(
+                'Este veículo já tem um agendamento nesse horário.',
+                409,
+                'VEHICLE_BUSY',
+              );
+            }
+
+            const day = await loadDay(tx, {
+              date: toLocalDate(startsAt, config.timezone),
+              zone: config.timezone,
+              bayType,
+              bufferMinutes: config.bufferMinutes,
+              vehicleId: current.vehicleId,
+              excludeId: id,
+            });
+            if (!day) throw slotUnavailable();
+
+            const valid = computeSlots({
+              bays: day.bays,
+              durationMinutes: current.durationMinutes,
+              stepMinutes: config.slotStepMinutes,
+              bufferMinutes: config.bufferMinutes,
+              dayStart: day.dayStart,
+              vehicleBusy: day.vehicleBusy,
+              ...slotWindowFor(actor, config),
+            });
+            if (!valid.some((slot) => slot.getTime() === startsAt.getTime())) {
+              throw slotUnavailable();
+            }
+            const bay = pickBay(day.bays, startsAt, current.durationMinutes, config.bufferMinutes);
+            if (!bay) throw slotUnavailable();
+
+            return tx.appointment.update({
+              where: { id },
+              data: { startsAt, endsAt, bayId: bay.bayId },
+              include: appointmentInclude,
+            });
+          },
+          { isolationLevel: 'Serializable' },
+        ),
+      );
+      return staff ? toStaffDto(updated) : toClientDto(updated);
+    } catch (error) {
+      if (isOverlapViolation(error)) throw slotUnavailable();
+      throw error;
+    }
+  }
+
   async function staffAgenda(query: StaffAgendaQuery) {
     const config = await settings.get();
     const dayStart = localDayStart(query.date, config.timezone);
@@ -621,6 +728,7 @@ export function createSchedulingService({
     listMine,
     getMine,
     cancelMine,
+    reschedule,
     staffAgenda,
     staffGet,
     staffSetStatus,

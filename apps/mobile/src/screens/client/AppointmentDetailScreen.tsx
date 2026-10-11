@@ -111,6 +111,13 @@ export function AppointmentDetailScreen({
       <FeedbackMessage message={cancel.error?.message} />
       {canCancel ? (
         <AppButton
+          title="Remarcar"
+          variant="secondary"
+          onPress={() => navigation.navigate('Reschedule', { id })}
+        />
+      ) : null}
+      {canCancel ? (
+        <AppButton
           title="Cancelar agendamento"
           variant="secondary"
           onPress={confirmCancel}

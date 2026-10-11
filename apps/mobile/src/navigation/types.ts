@@ -31,6 +31,7 @@ export type ClientStackParamList = {
   Booking: { serviceId?: string } | undefined;
   BookingConfirmation: { appointmentId: string };
   AppointmentDetail: { id: string };
+  Reschedule: { id: string };
   // Ordens de serviço
   WorkOrderDetail: { id: string };
   // Loja

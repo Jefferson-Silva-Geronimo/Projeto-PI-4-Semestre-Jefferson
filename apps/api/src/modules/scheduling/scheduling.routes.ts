@@ -7,6 +7,7 @@ import {
   createAppointmentSchema,
   idParamsSchema,
   listMyAppointmentsQuerySchema,
+  rescheduleAppointmentSchema,
   staffAgendaQuerySchema,
   staffAppointmentStatusSchema,
   staffCreateAppointmentSchema,
@@ -56,6 +57,15 @@ export function createAppointmentsRouter({ service, authenticate }: Deps): Route
   router.get('/:id', validate(idParamsSchema, 'params'), async (req, res) => {
     res.json(await service.getMine(req.user!.id, req.params.id as string));
   });
+
+  router.patch(
+    '/:id/reschedule',
+    validate(idParamsSchema, 'params'),
+    validate(rescheduleAppointmentSchema),
+    async (req, res) => {
+      res.json(await service.reschedule(actorOf(req), req.params.id as string, req.body.startsAt));
+    },
+  );
 
   router.patch(
     '/:id/cancel',

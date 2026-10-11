@@ -10,6 +10,7 @@ import { EditProfileScreen } from '../screens/client/EditProfileScreen';
 import { HomeScreen } from '../screens/client/HomeScreen';
 import { NotificationsScreen } from '../screens/client/NotificationsScreen';
 import { OrderDetailScreen } from '../screens/client/OrderDetailScreen';
+import { RescheduleScreen } from '../screens/client/RescheduleScreen';
 import { PrivacyScreen } from '../screens/client/PrivacyScreen';
 import { ProductDetailScreen } from '../screens/client/ProductDetailScreen';
 import { ProfileScreen } from '../screens/client/ProfileScreen';
@@ -115,6 +116,11 @@ export function ClientNavigator() {
         name="AppointmentDetail"
         component={AppointmentDetailScreen}
         options={{ title: 'Agendamento' }}
+      />
+      <Stack.Screen
+        name="Reschedule"
+        component={RescheduleScreen}
+        options={{ title: 'Remarcar' }}
       />
       <Stack.Screen
         name="WorkOrderDetail"
