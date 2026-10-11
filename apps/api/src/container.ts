@@ -5,6 +5,7 @@ import { createSettingsService } from './config/settings.js';
 import type { EmailSender } from './integrations/email/email.js';
 import type { PaymentGateway } from './integrations/payments/gateway.js';
 import { createAuthService } from './modules/auth/auth.service.js';
+import { createCustomersService } from './modules/customers/customers.service.js';
 import { createDashboardService } from './modules/dashboard/dashboard.service.js';
 import { createScheduleConfigService } from './modules/schedule-config/schedule-config.service.js';
 import { createSchedulingService } from './modules/scheduling/scheduling.service.js';
@@ -47,6 +48,7 @@ export function createContainer({ env, logger, prisma, emailSender, gateway, now
     workOrders: createWorkOrdersService({ prisma, settings, scheduling, now }),
     products: createProductsService({ prisma }),
     cart: createCartService({ prisma }),
+    customers: createCustomersService({ prisma }),
     dashboard: createDashboardService({ prisma, settings, now }),
   };
 }

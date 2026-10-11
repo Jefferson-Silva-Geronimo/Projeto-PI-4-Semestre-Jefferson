@@ -12,6 +12,12 @@ import { createAuthenticate, requireRole } from './middlewares/auth.js';
 import { createErrorMiddleware, createNotFoundHandler } from './middlewares/error.js';
 import { requestId } from './middlewares/requestId.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import {
+  createAuditLogsRouter,
+  createDevicesRouter,
+  createRemindersRouter,
+  createStaffCustomersRouter,
+} from './modules/customers/customers.routes.js';
 import { createHealthRouter, type HealthDeps } from './modules/health/health.routes.js';
 import { createNotificationsRouter } from './modules/notifications/notifications.routes.js';
 import {
@@ -115,6 +121,8 @@ export function createApp(deps: AppDeps): Express {
     }),
   );
   v1.use('/notifications', createNotificationsRouter({ prisma, authenticate }));
+  v1.use('/devices', createDevicesRouter({ service: c.customers, authenticate }));
+  v1.use('/reminders', createRemindersRouter({ service: c.customers, authenticate }));
 
   // Cadastros do cliente e catálogo
   v1.use('/vehicles', createVehiclesRouter({ service: c.vehicles, authenticate, prisma }));
@@ -132,6 +140,7 @@ export function createApp(deps: AppDeps): Express {
   v1.use('/payments', createPaymentsRouter({ orders: c.orders, gateway: c.gateway, authenticate }));
 
   // Equipe: routers compartilham /staff, então cada rota tem o seu guard.
+  v1.use('/staff', createStaffCustomersRouter({ service: c.customers, authenticate }));
   v1.use('/staff', createStaffVehiclesRouter({ service: c.vehicles, authenticate, prisma }));
   v1.use('/staff', createStaffAppointmentsRouter({ service: c.scheduling, authenticate }));
   v1.use('/staff', createStaffWorkOrdersRouter({ service: c.workOrders, authenticate }));
@@ -150,6 +159,7 @@ export function createApp(deps: AppDeps): Express {
   // Administração (prefixos próprios; o guard ADMIN fica em cada router)
   v1.use('/admin/staff', createStaffRouter({ service: c.staff, authenticate }));
   v1.use('/admin/services', createAdminServicesRouter({ service: c.services, authenticate }));
+  v1.use('/admin/audit-logs', createAuditLogsRouter({ service: c.customers, authenticate }));
   v1.use('/admin/products', createAdminProductsRouter({ service: c.products, authenticate }));
   const configDeps = { service: c.scheduleConfig, settings: c.settings, authenticate };
   v1.use('/admin/bays', createBaysRouter(configDeps));
