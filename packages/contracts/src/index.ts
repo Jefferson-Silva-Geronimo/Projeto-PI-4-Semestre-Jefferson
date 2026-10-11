@@ -8,3 +8,4 @@ export * from './schedule.js';
 export * from './appointment.js';
 export * from './workorder.js';
 export * from './store.js';
+export * from './customers.js';
