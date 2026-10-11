@@ -13,6 +13,16 @@ import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createAuthService } from './modules/auth/auth.service.js';
 import { createStaffRouter } from './modules/staff/staff.routes.js';
 import { createStaffService } from './modules/staff/staff.service.js';
+import {
+  createStaffVehiclesRouter,
+  createVehiclesRouter,
+} from './modules/vehicles/vehicles.routes.js';
+import { createVehiclesService } from './modules/vehicles/vehicles.service.js';
+import {
+  createAdminServicesRouter,
+  createServicesRouter,
+} from './modules/services/services.routes.js';
+import { createServicesService } from './modules/services/services.service.js';
 import { createHealthRouter, type HealthDeps } from './modules/health/health.routes.js';
 
 export interface AppDeps {
@@ -82,6 +92,14 @@ export function createApp({ env, logger, prisma, emailSender, health }: AppDeps)
       authenticate,
     }),
   );
+
+  const vehicles = createVehiclesService({ prisma });
+  v1.use('/vehicles', createVehiclesRouter({ service: vehicles, authenticate, prisma }));
+  v1.use('/staff', createStaffVehiclesRouter({ service: vehicles, authenticate, prisma }));
+
+  const services = createServicesService({ prisma });
+  v1.use('/services', createServicesRouter({ service: services, authenticate }));
+  v1.use('/admin/services', createAdminServicesRouter({ service: services, authenticate }));
 
   app.use('/v1', v1);
 
