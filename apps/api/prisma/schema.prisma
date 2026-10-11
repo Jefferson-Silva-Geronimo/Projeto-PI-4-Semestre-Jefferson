@@ -1,0 +1,705 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- Enums ----------
+enum UserRole {
+  CLIENTE
+  ADMIN
+  ATENDENTE
+  TECNICO
+}
+
+enum VehicleCategory {
+  MOTO
+  HATCH
+  SEDAN
+  SUV
+  PICKUP
+  VAN
+}
+
+enum FuelType {
+  GASOLINA
+  ETANOL
+  FLEX
+  DIESEL
+  ELETRICO
+  HIBRIDO
+  GNV
+}
+
+enum ServiceCategory {
+  LAVAGEM
+  ESTETICA
+  MECANICA
+  PNEUS_ALINHAMENTO
+  ELETRICA
+  REVISAO
+  OUTROS
+}
+
+enum BayType {
+  WASH
+  LIFT
+  ALIGNMENT
+  GENERAL
+}
+
+enum AppointmentSource {
+  APP
+  COUNTER
+  PHONE
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  CHECKED_IN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum WorkOrderStatus {
+  OPEN
+  AWAITING_APPROVAL
+  IN_PROGRESS
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+enum WorkOrderItemKind {
+  SERVICE
+  PART
+  FEE
+  DISCOUNT
+}
+
+enum ApprovalStatus {
+  NOT_REQUIRED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ApprovalChannel {
+  APP
+  PHONE
+  COUNTER
+}
+
+enum PhotoStage {
+  CHECK_IN
+  DAMAGE
+  PROGRESS
+  CHECK_OUT
+}
+
+enum ProductCategory {
+  OLEO
+  ADITIVO
+  LIMPEZA
+  ACESSORIOS
+  PNEUS
+  BATERIAS
+  ILUMINACAO
+  FILTROS
+  FREIOS
+  OUTROS
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  PREPARING
+  READY_FOR_PICKUP
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentProvider {
+  MERCADO_PAGO
+  MANUAL
+}
+
+enum PaymentMethod {
+  PIX
+  CREDIT_CARD
+  DEBIT_CARD
+  CASH
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  REFUNDED
+}
+
+enum StockReason {
+  PURCHASE
+  ADJUSTMENT
+  LOSS
+  SALE_RESERVE
+  SALE_RELEASE
+  WORK_ORDER_USE
+  WORK_ORDER_RETURN
+  RETURN
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  DONE
+  DISMISSED
+}
+
+enum NotificationChannel {
+  PUSH
+  EMAIL
+  IN_APP
+}
+
+// ---------- Identidade ----------
+model User {
+  id              String    @id @default(uuid())
+  name            String
+  email           String?   @unique
+  phone           String?
+  passwordHash    String? // null para cliente de balcão (isGuest)
+  role            UserRole  @default(CLIENTE)
+  isGuest         Boolean   @default(false)
+  active          Boolean   @default(true)
+  tokenVersion    Int       @default(0) // incrementar invalida todos os tokens
+  termsAcceptedAt DateTime?
+  termsVersion    String?
+  deletedAt       DateTime? // LGPD: anonimização
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  refreshTokens  RefreshToken[]
+  resetTokens    PasswordResetToken[]
+  deviceTokens   DeviceToken[]
+  vehicles       Vehicle[]
+  appointments   Appointment[]         @relation("AppointmentCustomer")
+  customerOrders WorkOrder[]           @relation("WorkOrderCustomer")
+  assignedOrders WorkOrder[]           @relation("WorkOrderTechnician")
+  cart           Cart?
+  orders         Order[]
+  reminders      MaintenanceReminder[]
+  notifications  Notification[]
+
+  @@index([phone])
+  @@index([role, active])
+  @@map("users")
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid())
+  userId       String
+  tokenHash    String    @unique
+  familyId     String // reutilização detectada revoga a família
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  userAgent    String?
+  ip           String?
+  createdAt    DateTime  @default(now())
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model DeviceToken {
+  id            String   @id @default(uuid())
+  userId        String
+  expoPushToken String   @unique
+  platform      String
+  lastSeenAt    DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+// ---------- Veículos ----------
+model Vehicle {
+  id         String          @id @default(uuid())
+  userId     String
+  plate      String // normalizada: ABC1D23
+  make       String
+  model      String
+  year       Int
+  color      String
+  category   VehicleCategory
+  fuel       FuelType?
+  odometerKm Int?
+  notes      String?
+  archivedAt DateTime?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  appointments Appointment[]
+  workOrders   WorkOrder[]
+  reminders    MaintenanceReminder[]
+
+  @@unique([userId, plate])
+  @@index([plate])
+  @@map("vehicles")
+}
+
+// ---------- Catálogo de serviços e capacidade ----------
+model Service {
+  id           String          @id @default(uuid())
+  name         String
+  description  String
+  includes     String[] // lista "o que inclui"
+  category     ServiceCategory
+  bayType      BayType
+  warrantyDays Int             @default(0)
+  reminderDays Int?
+  reminderKm   Int?
+  imageUrl     String?
+  sortOrder    Int             @default(0)
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  prices           ServicePrice[]
+  appointmentItems AppointmentItem[]
+  workOrderItems   WorkOrderItem[]
+
+  @@index([active, category])
+  @@map("services")
+}
+
+model ServicePrice {
+  id              String          @id @default(uuid())
+  serviceId       String
+  vehicleCategory VehicleCategory
+  priceInCents    Int
+  durationMinutes Int // múltiplo de 15
+  service         Service         @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([serviceId, vehicleCategory])
+  @@map("service_prices")
+}
+
+model Bay {
+  id        String  @id @default(uuid())
+  name      String  @unique
+  type      BayType
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  appointments Appointment[]
+  workOrders   WorkOrder[]
+  exceptions   ScheduleException[]
+
+  @@map("bays")
+}
+
+model BusinessHour {
+  id            Int     @id @default(autoincrement())
+  weekday       Int     @unique // 0 = domingo ... 6 = sábado
+  isOpen        Boolean @default(true)
+  opensAt       String // "08:00"
+  closesAt      String // "18:00"
+  breakStartsAt String? // "12:00"
+  breakEndsAt   String? // "13:00"
+
+  @@map("business_hours")
+}
+
+model ScheduleException {
+  id       String   @id @default(uuid())
+  date     DateTime @db.Date
+  bayId    String? // null = unidade inteira
+  closed   Boolean  @default(true)
+  opensAt  String? // abertura especial
+  closesAt String?
+  reason   String
+  bay      Bay?     @relation(fields: [bayId], references: [id], onDelete: Cascade)
+
+  @@index([date])
+  @@map("schedule_exceptions")
+}
+
+// ---------- Agendamento ----------
+model Appointment {
+  id               String            @id @default(uuid())
+  customerId       String
+  vehicleId        String
+  bayId            String
+  source           AppointmentSource @default(APP)
+  startsAt         DateTime
+  endsAt           DateTime // início + duração (buffer não entra aqui)
+  durationMinutes  Int
+  totalInCents     Int
+  status           AppointmentStatus @default(SCHEDULED)
+  notes            String?
+  lateCancellation Boolean           @default(false)
+  cancelReason     String?
+  cancelledAt      DateTime?
+  createdById      String? // equipe que criou, se não foi o cliente
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  customer  User              @relation("AppointmentCustomer", fields: [customerId], references: [id])
+  vehicle   Vehicle           @relation(fields: [vehicleId], references: [id])
+  bay       Bay               @relation(fields: [bayId], references: [id])
+  items     AppointmentItem[]
+  workOrder WorkOrder?
+
+  @@index([bayId, startsAt])
+  @@index([customerId, startsAt])
+  @@index([vehicleId, startsAt])
+  @@index([startsAt, status])
+  @@map("appointments")
+}
+
+model AppointmentItem {
+  id              String      @id @default(uuid())
+  appointmentId   String
+  serviceId       String
+  serviceName     String // snapshot
+  priceInCents    Int // snapshot
+  durationMinutes Int // snapshot
+  appointment     Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  service         Service     @relation(fields: [serviceId], references: [id])
+
+  @@index([appointmentId])
+  @@map("appointment_items")
+}
+
+// ---------- Ordem de serviço ----------
+model WorkOrder {
+  id               String          @id @default(uuid())
+  number           Int             @unique @default(autoincrement())
+  customerId       String
+  vehicleId        String
+  appointmentId    String?         @unique
+  bayId            String?
+  assignedToId     String?
+  status           WorkOrderStatus @default(OPEN)
+  odometerKm       Int?
+  fuelLevel        Int? // 0, 25, 50, 75, 100
+  belongings       String?
+  checkInNotes     String?
+  damages          Json? // [{ region, description }]
+  subtotalInCents  Int             @default(0)
+  discountInCents  Int             @default(0)
+  totalInCents     Int             @default(0)
+  paidInCents      Int             @default(0)
+  balanceDueReason String? // entrega com saldo (admin)
+  startedAt        DateTime?
+  readyAt          DateTime?
+  deliveredAt      DateTime?
+  warrantyUntil    DateTime?
+  cancelReason     String?
+  createdById      String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  customer    User                  @relation("WorkOrderCustomer", fields: [customerId], references: [id])
+  technician  User?                 @relation("WorkOrderTechnician", fields: [assignedToId], references: [id])
+  vehicle     Vehicle               @relation(fields: [vehicleId], references: [id])
+  appointment Appointment?          @relation(fields: [appointmentId], references: [id])
+  bay         Bay?                  @relation(fields: [bayId], references: [id])
+  items       WorkOrderItem[]
+  photos      WorkOrderPhoto[]
+  payments    Payment[]
+  reminders   MaintenanceReminder[]
+
+  @@index([status, createdAt])
+  @@index([customerId, createdAt])
+  @@index([vehicleId, createdAt])
+  @@index([assignedToId, status])
+  @@map("work_orders")
+}
+
+model WorkOrderItem {
+  id                  String            @id @default(uuid())
+  workOrderId         String
+  kind                WorkOrderItemKind
+  serviceId           String?
+  productId           String?
+  description         String // snapshot
+  quantity            Int               @default(1)
+  unitPriceInCents    Int
+  subtotalInCents     Int // negativo quando kind = DISCOUNT
+  costInCents         Int?
+  warrantyDays        Int?
+  approvalStatus      ApprovalStatus    @default(NOT_REQUIRED)
+  approvalChannel     ApprovalChannel?
+  approvalRequestedAt DateTime?
+  approvalDecidedAt   DateTime?
+  approvalDecidedById String?
+  approvalNote        String?
+  reason              String? // motivo do desconto
+  createdById         String?
+  createdAt           DateTime          @default(now())
+
+  workOrder WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  service   Service?  @relation(fields: [serviceId], references: [id])
+  product   Product?  @relation(fields: [productId], references: [id])
+
+  @@index([workOrderId])
+  @@map("work_order_items")
+}
+
+model WorkOrderPhoto {
+  id          String     @id @default(uuid())
+  workOrderId String
+  stage       PhotoStage
+  url         String
+  caption     String // texto alternativo (acessibilidade)
+  takenById   String?
+  createdAt   DateTime   @default(now())
+  workOrder   WorkOrder  @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  @@index([workOrderId])
+  @@map("work_order_photos")
+}
+
+// ---------- Loja ----------
+model Product {
+  id           String          @id @default(uuid())
+  sku          String          @unique
+  name         String
+  description  String
+  brand        String?
+  category     ProductCategory @default(OUTROS)
+  priceInCents Int
+  costInCents  Int?
+  stock        Int             @default(0)
+  minStock     Int             @default(0)
+  imageUrl     String?
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  fitments       ProductFitment[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  workOrderItems WorkOrderItem[]
+  movements      StockMovement[]
+
+  @@index([active, category])
+  @@index([name])
+  @@map("products")
+}
+
+model ProductFitment {
+  id        String  @id @default(uuid())
+  productId String
+  make      String
+  model     String?
+  yearFrom  Int?
+  yearTo    Int?
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([make, model])
+  @@map("product_fitments")
+}
+
+model StockMovement {
+  id           String      @id @default(uuid())
+  productId    String
+  delta        Int
+  balanceAfter Int
+  reason       StockReason
+  refType      String? // "ORDER" | "WORK_ORDER"
+  refId        String?
+  note         String?
+  createdById  String?
+  createdAt    DateTime    @default(now())
+  product      Product     @relation(fields: [productId], references: [id])
+
+  @@index([productId, createdAt])
+  @@index([refType, refId])
+  @@map("stock_movements")
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  cartId    String
+  productId String
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@unique([cartId, productId])
+  @@index([productId])
+  @@map("cart_items")
+}
+
+model Order {
+  id           String      @id @default(uuid())
+  userId       String
+  status       OrderStatus @default(PENDING_PAYMENT)
+  totalInCents Int
+  expiresAt    DateTime?
+  readyAt      DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  user         User        @relation(fields: [userId], references: [id])
+  items        OrderItem[]
+  payments     Payment[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([status, expiresAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id               String  @id @default(uuid())
+  orderId          String
+  productId        String
+  sku              String
+  productName      String
+  imageUrl         String?
+  unitPriceInCents Int
+  quantity         Int
+  subtotalInCents  Int
+  order            Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product          Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// ---------- Pagamentos (pedido OU OS) ----------
+model Payment {
+  id                String          @id @default(uuid())
+  orderId           String?
+  workOrderId       String?
+  provider          PaymentProvider
+  method            PaymentMethod?
+  status            PaymentStatus   @default(PENDING)
+  amountInCents     Int
+  changeInCents     Int             @default(0)
+  externalReference String          @unique
+  preferenceId      String?         @unique
+  providerPaymentId String?         @unique
+  providerStatus    String?
+  receivedById      String?
+  paidAt            DateTime?
+  note              String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  order             Order?          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  workOrder         WorkOrder?      @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@index([workOrderId, createdAt])
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+// ---------- Relacionamento, auditoria e configuração ----------
+model MaintenanceReminder {
+  id          String         @id @default(uuid())
+  userId      String
+  vehicleId   String
+  workOrderId String?
+  title       String // "Troca de óleo"
+  dueDate     DateTime?
+  dueKm       Int?
+  status      ReminderStatus @default(PENDING)
+  notifiedAt  DateTime?
+  createdAt   DateTime       @default(now())
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicle     Vehicle        @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  workOrder   WorkOrder?     @relation(fields: [workOrderId], references: [id])
+
+  @@index([status, dueDate])
+  @@index([vehicleId])
+  @@map("maintenance_reminders")
+}
+
+model Notification {
+  id        String              @id @default(uuid())
+  userId    String
+  channel   NotificationChannel
+  type      String // APPOINTMENT_CONFIRMED, WORK_ORDER_READY...
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?
+  sentAt    DateTime?
+  createdAt DateTime            @default(now())
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String // WORK_ORDER_DISCOUNT, DELIVER_WITH_BALANCE...
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  reason     String?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+model Setting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("settings")
+}
