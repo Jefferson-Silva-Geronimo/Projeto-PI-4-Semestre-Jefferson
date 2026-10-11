@@ -8,6 +8,16 @@ export interface HealthDeps {
 export function createHealthRouter({ checkReadiness }: HealthDeps): Router {
   const router = Router();
 
+  // A raiz da API orienta quem abre o endereço no navegador por engano.
+  router.get('/', (_req, res) => {
+    res.json({
+      name: 'AutoCenter API',
+      status: 'ok',
+      message:
+        'Esta é a API. O aplicativo web fica em outra porta (padrão: http://localhost:8081).',
+    });
+  });
+
   router.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
