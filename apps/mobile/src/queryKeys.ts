@@ -1,0 +1,20 @@
+/** Chaves de cache centralizadas: mutações invalidam por prefixo. */
+export const queryKeys = {
+  vehicles: ['vehicles'] as const,
+  vehicle: (id: string) => ['vehicles', id] as const,
+  vehicleHistory: (id: string) => ['vehicles', id, 'history'] as const,
+  services: (filters: object) => ['services', filters] as const,
+  service: (id: string, vehicleCategory?: string) => ['services', id, vehicleCategory] as const,
+  availability: (params: object) => ['availability', params] as const,
+  appointments: (scope: string) => ['appointments', scope] as const,
+  appointment: (id: string) => ['appointments', 'detail', id] as const,
+  workOrders: ['work-orders'] as const,
+  workOrder: (id: string) => ['work-orders', id] as const,
+  products: (filters: object) => ['products', filters] as const,
+  product: (id: string) => ['products', id] as const,
+  cart: ['cart'] as const,
+  orders: ['orders'] as const,
+  order: (id: string) => ['orders', id] as const,
+  notifications: ['notifications'] as const,
+  reminders: ['reminders'] as const,
+};

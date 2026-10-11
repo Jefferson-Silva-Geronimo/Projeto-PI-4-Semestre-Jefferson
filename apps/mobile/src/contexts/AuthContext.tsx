@@ -26,6 +26,8 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   /** Atualiza o usuário em memória e no armazenamento (ex.: após editar o perfil). */
   updateUser: (user: AuthUser) => Promise<void>;
+  /** Substitui os tokens (ex.: após trocar a senha, que encerra as outras sessões). */
+  replaceSession: (session: AuthSession) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -136,8 +138,8 @@ export function AuthProvider({
   );
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, api, signIn, signUp, signOut, updateUser }),
-    [status, user, api, signIn, signUp, signOut, updateUser],
+    () => ({ status, user, api, signIn, signUp, signOut, updateUser, replaceSession: open }),
+    [status, user, api, signIn, signUp, signOut, updateUser, open],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
