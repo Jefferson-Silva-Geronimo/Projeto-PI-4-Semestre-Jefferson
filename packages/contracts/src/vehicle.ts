@@ -29,3 +29,30 @@ export const vehicleInputSchema = z
   })
   .strict();
 export type VehicleInput = z.infer<typeof vehicleInputSchema>;
+
+/** PATCH: todos os campos opcionais; redução de km exige justificativa (auditada). */
+export const updateVehicleSchema = z
+  .object({
+    plate: plateSchema.optional(),
+    make: z.string().trim().min(1).max(60).optional(),
+    model: z.string().trim().min(1).max(60).optional(),
+    year: z
+      .number()
+      .int()
+      .min(1950)
+      .max(new Date().getFullYear() + 1)
+      .optional(),
+    color: z.string().trim().min(2).max(30).optional(),
+    category: z.enum(VEHICLE_CATEGORIES).optional(),
+    fuel: z.enum(FUEL_TYPES).nullable().optional(),
+    odometerKm: z.number().int().min(0).optional(),
+    odometerCorrectionReason: z.string().trim().min(5).max(200).optional(),
+    notes: z.string().trim().max(300).nullable().optional(),
+  })
+  .strict()
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    message: 'Informe ao menos um campo para atualizar.',
+  });
+export type UpdateVehicleInput = z.infer<typeof updateVehicleSchema>;
+
+export const staffVehicleQuerySchema = z.object({ plate: plateSchema }).strict();
