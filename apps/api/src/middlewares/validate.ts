@@ -21,3 +21,8 @@ export function validate(schema: ZodType, target: Target = 'body'): RequestHandl
     next();
   };
 }
+
+/** Lê o valor já validado pelo middleware `validate` com o tipo inferido do schema. */
+export function validated<T>(value: unknown): T {
+  return value as T;
+}

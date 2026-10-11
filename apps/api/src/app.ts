@@ -11,6 +11,8 @@ import { createErrorMiddleware, createNotFoundHandler } from './middlewares/erro
 import { requestId } from './middlewares/requestId.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createAuthService } from './modules/auth/auth.service.js';
+import { createStaffRouter } from './modules/staff/staff.routes.js';
+import { createStaffService } from './modules/staff/staff.service.js';
 import { createHealthRouter, type HealthDeps } from './modules/health/health.routes.js';
 
 export interface AppDeps {
@@ -70,6 +72,14 @@ export function createApp({ env, logger, prisma, emailSender, health }: AppDeps)
       authenticate,
       credentialsLimiter: limiter({ windowMs: 15 * 60_000, limit: 20, env }),
       recoveryLimiter: limiter({ windowMs: 30 * 60_000, limit: 10, env }),
+    }),
+  );
+
+  v1.use(
+    '/admin/staff',
+    createStaffRouter({
+      service: createStaffService({ prisma, bcryptCost: env.BCRYPT_COST }),
+      authenticate,
     }),
   );
 
