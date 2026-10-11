@@ -1,0 +1,27 @@
+# Instruções do projeto (não versionar)
+Mapeamento Completo*.md
+
+# Dependências e builds
+node_modules/
+dist/
+build/
+coverage/
+.expo/
+*.tsbuildinfo
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Logs e sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Ferramentas de IDE / IA
+.vscode/
+.idea/
+.claude/
+.windsurf/
+.agents/
