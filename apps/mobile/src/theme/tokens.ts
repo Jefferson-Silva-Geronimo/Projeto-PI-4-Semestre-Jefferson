@@ -1,6 +1,10 @@
 export interface ColorTokens {
   background: string;
   surface: string;
+  /** Fundo de áreas agrupadas (campos de busca, blocos de resumo). */
+  surfaceAlt: string;
+  /** Linhas divisórias decorativas (não identificam controles). */
+  divider: string;
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
@@ -22,6 +26,8 @@ export type ThemeName = 'light' | 'dark' | 'highContrast';
 export const lightColors: ColorTokens = {
   background: '#F8FAFC',
   surface: '#FFFFFF',
+  surfaceAlt: '#EEF2F7',
+  divider: '#CBD5E1',
   textPrimary: '#0F172A',
   textSecondary: '#334155',
   textMuted: '#586A80',
@@ -41,6 +47,8 @@ export const lightColors: ColorTokens = {
 export const darkColors: ColorTokens = {
   background: '#0B1220',
   surface: '#111A2E',
+  surfaceAlt: '#18233C',
+  divider: '#2A3856',
   textPrimary: '#E2E8F0',
   textSecondary: '#B6C2D2',
   textMuted: '#94A3B8',
@@ -61,6 +69,8 @@ export const darkColors: ColorTokens = {
 export const highContrastColors: ColorTokens = {
   background: '#FFFFFF',
   surface: '#FFFFFF',
+  surfaceAlt: '#FFFFFF',
+  divider: '#000000',
   textPrimary: '#000000',
   textSecondary: '#000000',
   textMuted: '#1F2937',
@@ -86,7 +96,8 @@ export const palettes: Record<ThemeName, ColorTokens> = {
 export const sizes = {
   minTouch: 48,
   field: 56,
-  radius: 12,
+  radius: 14,
+  contentMaxWidth: 640,
   borderHighContrast: 2,
 } as const;
 

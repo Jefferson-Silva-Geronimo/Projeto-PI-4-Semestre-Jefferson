@@ -41,6 +41,7 @@ export function ServicesScreen() {
       />
       <ChoiceChips
         groupLabel="Categoria"
+        scroll
         options={categoryOptions}
         value={category}
         onChange={setCategory}

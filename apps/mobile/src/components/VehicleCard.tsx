@@ -71,6 +71,7 @@ export function VehicleCard({ vehicle, onPress, selected }: VehicleCardProps) {
       accessibilityRole="button"
       accessibilityLabel={describeVehicle(vehicle)}
       accessibilityState={selected === undefined ? undefined : { selected }}
+      aria-selected={selected}
       onPress={onPress}
       style={style}
     >

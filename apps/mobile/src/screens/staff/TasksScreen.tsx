@@ -6,7 +6,7 @@ import { ListState } from '../../components/ListState';
 import { Screen } from '../../components/Screen';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { useStaffWorkOrders } from '../../hooks/useStaff';
-import { WORK_ORDER_STATUS_LABEL } from '../../i18n/labels';
+import { STAFF_WORK_ORDER_STATUS_LABEL } from '../../i18n/labels';
 import type { StaffStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { maskPlate } from '../../utils/plate';
@@ -34,13 +34,13 @@ export function TasksScreen() {
             key={order.id}
             highlight={order.status === 'AWAITING_APPROVAL'}
             onPress={() => navigation.navigate('StaffWorkOrder', { id: order.id })}
-            accessibilityLabel={`Ordem ${order.number}, ${order.vehicle.make} ${order.vehicle.model}, ${WORK_ORDER_STATUS_LABEL[order.status]}`}
+            accessibilityLabel={`Ordem ${order.number}, ${order.vehicle.make} ${order.vehicle.model}, ${STAFF_WORK_ORDER_STATUS_LABEL[order.status]}`}
           >
             <Text style={{ color: colors.textPrimary, fontSize: 16, fontWeight: '700' }}>
               Ordem {order.number} · {order.vehicle.make} {order.vehicle.model}
             </Text>
             <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
-              {maskPlate(order.vehicle.plate)} · {WORK_ORDER_STATUS_LABEL[order.status]}
+              {maskPlate(order.vehicle.plate)} · {STAFF_WORK_ORDER_STATUS_LABEL[order.status]}
             </Text>
             <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
               {order.items

@@ -48,6 +48,7 @@ export function StatusTimeline({ steps, currentIndex, cancelled = false }: Statu
         return (
           <View
             key={step.key}
+            role="listitem"
             accessible
             accessibilityLabel={`${step.label}, ${state}${step.detail ? `, ${step.detail}` : ''}`}
             style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}

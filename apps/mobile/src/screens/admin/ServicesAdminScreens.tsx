@@ -44,7 +44,6 @@ export function AdminServicesScreen({
         {services.data?.map((service) => (
           <Card
             key={service.id}
-            onPress={() => navigation.navigate('ServiceForm', { id: service.id })}
             accessibilityLabel={`${service.name}, ${service.active ? 'ativo' : 'inativo'}, ${
               service.prices.length
             } categorias de veículo`}
@@ -58,6 +57,12 @@ export function AdminServicesScreen({
                 ? `a partir de ${formatCurrency(Math.min(...service.prices.map((p) => p.priceInCents)))}`
                 : 'sem preços'}
             </Text>
+            <AppButton
+              title="Editar"
+              variant="secondary"
+              accessibilityHint={`Edita ${service.name}`}
+              onPress={() => navigation.navigate('ServiceForm', { id: service.id })}
+            />
             <AppButton
               title={service.active ? 'Inativar' : 'Ativar'}
               variant="secondary"

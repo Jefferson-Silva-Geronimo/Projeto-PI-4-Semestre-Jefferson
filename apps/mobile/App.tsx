@@ -8,6 +8,7 @@ import './src/setupZod';
 import { AuthProvider } from './src/contexts/AuthContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { createQueryClient, queryPersister } from './src/queryClient';
+import { toNavigationTheme } from './src/navigation/screenOptions';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 
 const linking: LinkingOptions<Record<string, object | undefined>> = {
@@ -20,11 +21,11 @@ const linking: LinkingOptions<Record<string, object | undefined>> = {
 };
 
 function Themed() {
-  const { name } = useTheme();
+  const theme = useTheme();
   return (
     <>
-      <StatusBar style={name === 'light' ? 'dark' : 'light'} />
-      <NavigationContainer linking={linking}>
+      <StatusBar style={theme.name === 'light' ? 'dark' : 'light'} />
+      <NavigationContainer linking={linking} theme={toNavigationTheme(theme)}>
         <RootNavigator />
       </NavigationContainer>
     </>

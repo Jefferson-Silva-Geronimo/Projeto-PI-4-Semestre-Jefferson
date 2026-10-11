@@ -1,5 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppButton } from '../../components/AppButton';
+import { BrandHeader } from '../../components/BrandHeader';
 import { AppTextField } from '../../components/AppTextField';
 import { FeedbackMessage } from '../../components/FeedbackMessage';
 import { LinkButton } from '../../components/LinkButton';
@@ -17,6 +18,7 @@ export function ResetPasswordScreen({
 
   return (
     <Screen>
+      <BrandHeader />
       <ScreenTitle>Criar nova senha</ScreenTitle>
       <FeedbackMessage message={form.formError} />
       {form.done ? (

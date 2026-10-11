@@ -67,3 +67,13 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   CANCELLED: 'Cancelado',
   EXPIRED: 'Expirado',
 };
+
+/** Mesmos estados da OS, escritos para a equipe (o cliente lê "sua aprovação"). */
+export const STAFF_WORK_ORDER_STATUS_LABEL: Record<WorkOrderStatus, string> = {
+  OPEN: 'Aberta',
+  AWAITING_APPROVAL: 'Aguardando aprovação do cliente',
+  IN_PROGRESS: 'Em andamento',
+  READY: 'Pronta para retirada',
+  DELIVERED: 'Entregue',
+  CANCELLED: 'Cancelada',
+};

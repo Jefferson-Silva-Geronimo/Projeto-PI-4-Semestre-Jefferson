@@ -50,7 +50,6 @@ export function AdminProductsScreen({
           <Card
             key={product.id}
             highlight={product.lowStock}
-            onPress={() => navigation.navigate('ProductForm', { id: product.id })}
             accessibilityLabel={`${product.name}, estoque ${product.stock}${
               product.lowStock ? ', abaixo do mínimo' : ''
             }, ${product.active ? 'ativo' : 'inativo'}`}
@@ -63,6 +62,12 @@ export function AdminProductsScreen({
               {product.lowStock ? ' (abaixo do mínimo)' : ''} ·{' '}
               {product.active ? 'ativo' : 'inativo'}
             </Text>
+            <AppButton
+              title="Editar"
+              variant="secondary"
+              accessibilityHint={`Edita ${product.name}`}
+              onPress={() => navigation.navigate('ProductForm', { id: product.id })}
+            />
             <AppButton
               title="Ajustar estoque"
               variant="secondary"

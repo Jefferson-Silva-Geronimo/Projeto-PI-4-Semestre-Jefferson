@@ -8,7 +8,7 @@ import { ListState } from '../../components/ListState';
 import { Screen } from '../../components/Screen';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { useStaffWorkOrders } from '../../hooks/useStaff';
-import { WORK_ORDER_STATUS_LABEL } from '../../i18n/labels';
+import { STAFF_WORK_ORDER_STATUS_LABEL } from '../../i18n/labels';
 import type { StaffStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { formatCurrency } from '../../utils/format';
@@ -18,7 +18,7 @@ const ALL = 'ALL';
 const OPTIONS = [
   { value: ALL, label: 'Todas' },
   ...(['OPEN', 'AWAITING_APPROVAL', 'IN_PROGRESS', 'READY', 'DELIVERED', 'CANCELLED'] as const).map(
-    (status) => ({ value: status, label: WORK_ORDER_STATUS_LABEL[status] }),
+    (status) => ({ value: status, label: STAFF_WORK_ORDER_STATUS_LABEL[status] }),
   ),
 ];
 
@@ -31,7 +31,13 @@ export function StaffWorkOrdersScreen() {
   return (
     <Screen>
       <ScreenTitle>Ordens de serviço</ScreenTitle>
-      <ChoiceChips groupLabel="Situação" options={OPTIONS} value={status} onChange={setStatus} />
+      <ChoiceChips
+        groupLabel="Situação"
+        scroll
+        options={OPTIONS}
+        value={status}
+        onChange={setStatus}
+      />
       <ListState
         loading={orders.isLoading}
         error={orders.error}
@@ -44,7 +50,7 @@ export function StaffWorkOrdersScreen() {
             key={order.id}
             highlight={order.status === 'AWAITING_APPROVAL'}
             onPress={() => navigation.navigate('StaffWorkOrder', { id: order.id })}
-            accessibilityLabel={`Ordem ${order.number}, ${order.customer.name}, ${order.vehicle.make} ${order.vehicle.model}, ${WORK_ORDER_STATUS_LABEL[order.status]}`}
+            accessibilityLabel={`Ordem ${order.number}, ${order.customer.name}, ${order.vehicle.make} ${order.vehicle.model}, ${STAFF_WORK_ORDER_STATUS_LABEL[order.status]}`}
           >
             <Text style={{ color: colors.textPrimary, fontSize: 16, fontWeight: '700' }}>
               Ordem {order.number} · {order.customer.name}
@@ -53,7 +59,7 @@ export function StaffWorkOrdersScreen() {
               {order.vehicle.make} {order.vehicle.model} · {maskPlate(order.vehicle.plate)}
             </Text>
             <Text style={{ color: colors.textPrimary, fontSize: 14 }}>
-              {WORK_ORDER_STATUS_LABEL[order.status]} · {formatCurrency(order.totalInCents)}
+              {STAFF_WORK_ORDER_STATUS_LABEL[order.status]} · {formatCurrency(order.totalInCents)}
               {order.technician ? ` · ${order.technician.name}` : ''}
             </Text>
           </Card>

@@ -36,7 +36,8 @@ import { StaffWorkOrderScreen } from '../screens/staff/StaffWorkOrderScreen';
 import { StaffWorkOrdersScreen } from '../screens/staff/StaffWorkOrdersScreen';
 import { TasksScreen } from '../screens/staff/TasksScreen';
 import { WalkInScreen } from '../screens/staff/WalkInScreen';
-import { useTheme } from '../theme/ThemeContext';
+import { MainTabBar } from './MainTabBar';
+import { useStackOptions, useTabOptions } from './screenOptions';
 import type { StaffStackParamList, StaffTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<StaffTabParamList>();
@@ -45,20 +46,11 @@ const Stack = createNativeStackNavigator<StaffStackParamList>();
 /** Abas por papel: atendente, administrador e técnico (B9). */
 function StaffTabs() {
   const { user } = useAuth();
-  const { colors } = useTheme();
+  const tabOptions = useTabOptions();
   const role = user?.role;
 
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { backgroundColor: colors.surface },
-        tabBarIcon: () => null,
-        tabBarLabelStyle: { fontSize: 13, paddingBottom: 6 },
-      }}
-    >
+    <Tab.Navigator screenOptions={tabOptions} tabBar={(props) => <MainTabBar {...props} />}>
       {role === 'TECNICO' ? (
         <>
           <Tab.Screen name="Tasks" component={TasksScreen} options={{ title: 'Minhas tarefas' }} />
@@ -86,8 +78,9 @@ function StaffTabs() {
 }
 
 export function StaffNavigator() {
+  const stackOptions = useStackOptions();
   return (
-    <Stack.Navigator screenOptions={{ headerBackTitle: 'Voltar' }}>
+    <Stack.Navigator screenOptions={stackOptions}>
       <Stack.Screen name="Tabs" component={StaffTabs} options={{ headerShown: false }} />
       <Stack.Screen
         name="Terms"

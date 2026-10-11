@@ -1,7 +1,8 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef } from 'react';
-import type { TextInput } from 'react-native';
+import { View, type TextInput } from 'react-native';
 import { AppButton } from '../../components/AppButton';
+import { BrandHeader } from '../../components/BrandHeader';
 import { AppTextField } from '../../components/AppTextField';
 import { FeedbackMessage } from '../../components/FeedbackMessage';
 import { LinkButton } from '../../components/LinkButton';
@@ -17,6 +18,7 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
 
   return (
     <Screen>
+      <BrandHeader />
       <ScreenTitle>Entrar</ScreenTitle>
       <FeedbackMessage message={form.formError} />
       <AppTextField
@@ -47,11 +49,13 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
         loading={form.loading}
         loadingLabel="Entrando"
       />
-      <LinkButton
-        title="Esqueci minha senha"
-        onPress={() => navigation.navigate('ForgotPassword')}
-      />
-      <LinkButton title="Criar conta" onPress={() => navigation.navigate('Register')} />
+      <View style={{ gap: 0 }}>
+        <LinkButton
+          title="Esqueci minha senha"
+          onPress={() => navigation.navigate('ForgotPassword')}
+        />
+        <LinkButton title="Criar conta" onPress={() => navigation.navigate('Register')} />
+      </View>
     </Screen>
   );
 }

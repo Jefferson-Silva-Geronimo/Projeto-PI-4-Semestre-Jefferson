@@ -23,7 +23,9 @@ export function HomeScreen() {
   const workOrders = useWorkOrders();
   const reminders = useReminders();
 
-  const next = appointments.data?.[0];
+  const next = appointments.data?.find(
+    (item) => item.status === 'SCHEDULED' || item.status === 'CONFIRMED',
+  );
   const active = workOrders.data?.find(
     (wo) => wo.status !== 'DELIVERED' && wo.status !== 'CANCELLED',
   );

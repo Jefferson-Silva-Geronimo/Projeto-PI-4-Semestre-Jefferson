@@ -17,6 +17,7 @@ export function AppCheckbox({ label, checked, onChange, error }: AppCheckboxProp
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
+        aria-checked={checked}
         onPress={() => onChange(!checked)}
         style={{
           minHeight: sizes.minTouch,

@@ -94,6 +94,8 @@ export function BookingScreen({
                   <Pressable
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked, disabled: !allowed }}
+                    aria-checked={checked}
+                    aria-disabled={!allowed}
                     accessibilityLabel={`${service.name}, ${detail}${
                       allowed ? '' : ', indisponível junto aos serviços já escolhidos'
                     }`}
@@ -213,11 +215,17 @@ export function BookingScreen({
 
       <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap' }}>
         {booking.step > 0 ? (
-          <AppButton title="Voltar" variant="secondary" onPress={booking.back} />
+          <AppButton
+            title="Voltar"
+            variant="secondary"
+            onPress={booking.back}
+            style={{ flex: 1, minWidth: 140 }}
+          />
         ) : null}
         {booking.step < BOOKING_STEPS.length - 1 ? (
           <AppButton
             title="Continuar"
+            style={{ flex: 1, minWidth: 140 }}
             onPress={booking.next}
             disabled={!booking.canContinue}
             accessibilityHint={booking.canContinue ? undefined : 'Escolha uma opção para continuar'}

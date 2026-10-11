@@ -11,24 +11,40 @@ interface ScreenProps {
 }
 
 /**
- * Contêiner de tela: área segura, fundo do tema e rolagem. Sem `numberOfLines` fixo nem altura
- * fixa, para suportar texto a 200% e paisagem (A11Y-11/12).
+ * Contêiner de tela: área segura, fundo do tema, rolagem e largura máxima centralizada (em
+ * telas largas o conteúdo não se espalha). Sem `numberOfLines` fixo nem altura fixa, para
+ * suportar texto a 200% e paisagem (A11Y-11/12).
  */
 export function Screen({ children, scroll = true, contentStyle }: ScreenProps) {
-  const { colors, spacing } = useTheme();
-  const padding = { padding: spacing.lg, gap: spacing.lg };
+  const { colors, spacing, sizes } = useTheme();
+  const content: ViewStyle = {
+    width: '100%',
+    maxWidth: sizes.contentMaxWidth,
+    padding: spacing.xl - 4,
+    paddingBottom: spacing.xxl,
+    gap: spacing.lg,
+  };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: colors.background }}
+    >
       {scroll ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[padding, { flexGrow: 1 }, contentStyle]}
+          contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }}
         >
-          {children}
+          <View role="main" style={[content, contentStyle]}>
+            {children}
+          </View>
         </ScrollView>
       ) : (
-        <View style={[{ flex: 1 }, padding, contentStyle]}>{children}</View>
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <View role="main" style={[content, { flex: 1 }, contentStyle]}>
+            {children}
+          </View>
+        </View>
       )}
     </SafeAreaView>
   );

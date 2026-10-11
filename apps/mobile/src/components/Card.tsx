@@ -12,7 +12,7 @@ interface CardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Cartão de lista: borda do tema, alvo ≥ 48 dp quando tocável. */
+/** Cartão de lista: superfície elevada com borda; alvo ≥ 48 dp quando tocável. */
 export function Card({
   children,
   onPress,
@@ -21,18 +21,33 @@ export function Card({
   highlight,
   style,
 }: CardProps) {
-  const { colors, sizes, borderWidth } = useTheme();
-  const base = {
+  const { colors, sizes, borderWidth, name } = useTheme();
+  const interactive = !!onPress;
+  const base: ViewStyle = {
     minHeight: sizes.minTouch,
     padding: 16,
-    gap: 4,
+    gap: 6,
     borderRadius: sizes.radius,
     borderWidth: Math.max(borderWidth, highlight ? 2 : 1),
-    borderColor: highlight ? colors.warningText : colors.borderControl,
+    // Cartão tocável tem borda de controle (3:1); o estático usa o divisor discreto.
+    borderColor: highlight
+      ? colors.warningText
+      : interactive || name === 'highContrast'
+        ? colors.borderControl
+        : colors.divider,
     backgroundColor: colors.surface,
-  } as const;
+    ...(name === 'light'
+      ? {
+          shadowColor: '#0F172A',
+          shadowOpacity: 0.06,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 2 },
+          elevation: 1,
+        }
+      : {}),
+  };
 
-  if (!onPress) {
+  if (!interactive) {
     return (
       <View
         accessible={!!accessibilityLabel}
@@ -49,7 +64,11 @@ export function Card({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
-      style={[base, style]}
+      style={({ pressed }) => [
+        base,
+        { backgroundColor: pressed ? colors.surfaceAlt : colors.surface },
+        style,
+      ]}
     >
       {children}
     </Pressable>

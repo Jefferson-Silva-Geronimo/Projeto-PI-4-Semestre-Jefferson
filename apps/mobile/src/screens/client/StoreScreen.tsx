@@ -83,6 +83,7 @@ export function StoreScreen() {
       ) : null}
       <ChoiceChips
         groupLabel="Categoria"
+        scroll
         options={categoryOptions}
         value={category}
         onChange={setCategory}

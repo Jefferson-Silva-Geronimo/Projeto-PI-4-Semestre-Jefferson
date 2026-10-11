@@ -11,6 +11,7 @@ export function LoadingIndicator({ label = ptBR.common.loading }: { label?: stri
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityState={{ busy: true }}
+      aria-busy
       accessibilityLiveRegion={Platform.OS === 'android' ? 'polite' : 'none'}
       style={{ alignItems: 'center', gap: 8, padding: 16 }}
     >

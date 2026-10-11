@@ -2,6 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRef } from 'react';
 import type { TextInput } from 'react-native';
 import { AppButton } from '../../components/AppButton';
+import { BrandHeader } from '../../components/BrandHeader';
 import { AppCheckbox } from '../../components/AppCheckbox';
 import { AppTextField } from '../../components/AppTextField';
 import { FeedbackMessage } from '../../components/FeedbackMessage';
@@ -22,6 +23,7 @@ export function RegisterScreen({
 
   return (
     <Screen>
+      <BrandHeader />
       <ScreenTitle>Criar conta</ScreenTitle>
       <FeedbackMessage message={form.formError} />
       <AppTextField

@@ -7,7 +7,7 @@ import { ListState } from '../../components/ListState';
 import { Screen } from '../../components/Screen';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { useQueue } from '../../hooks/useStaff';
-import { WORK_ORDER_STATUS_LABEL } from '../../i18n/labels';
+import { STAFF_WORK_ORDER_STATUS_LABEL } from '../../i18n/labels';
 import type { StaffStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { formatTime } from '../../utils/format';
@@ -38,7 +38,7 @@ export function QueueScreen() {
           <Card
             key={item.id}
             onPress={() => navigation.navigate('StaffWorkOrder', { id: item.id })}
-            accessibilityLabel={`Posição ${index + 1}, ${item.customer.name}, ${item.vehicle.make} ${item.vehicle.model}, ${WORK_ORDER_STATUS_LABEL[item.status]}`}
+            accessibilityLabel={`Posição ${index + 1}, ${item.customer.name}, ${item.vehicle.make} ${item.vehicle.model}, ${STAFF_WORK_ORDER_STATUS_LABEL[item.status]}`}
           >
             <Text style={{ color: colors.textPrimary, fontSize: 16, fontWeight: '700' }}>
               {index + 1}º · {item.customer.name}
@@ -47,7 +47,7 @@ export function QueueScreen() {
               {item.vehicle.make} {item.vehicle.model} · {maskPlate(item.vehicle.plate)}
             </Text>
             <Text style={{ color: colors.textPrimary, fontSize: 14 }}>
-              {WORK_ORDER_STATUS_LABEL[item.status]}
+              {STAFF_WORK_ORDER_STATUS_LABEL[item.status]}
               {item.estimatedStartAt ? ` · previsão ${formatTime(item.estimatedStartAt)}` : ''}
             </Text>
           </Card>

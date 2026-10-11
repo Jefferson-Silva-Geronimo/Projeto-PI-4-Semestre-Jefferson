@@ -23,7 +23,7 @@ import {
   useWorkOrderAction,
   type WorkOrderAction,
 } from '../../hooks/useStaff';
-import { WORK_ORDER_STATUS_LABEL } from '../../i18n/labels';
+import { STAFF_WORK_ORDER_STATUS_LABEL } from '../../i18n/labels';
 import type { StaffStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { formatCurrency, formatDateTime } from '../../utils/format';
@@ -119,7 +119,7 @@ export function StaffWorkOrderScreen({
     <>
       <ScreenTitle>{`Ordem de serviço ${data.number}`}</ScreenTitle>
       <Text style={{ color: colors.textPrimary, fontSize: 18, fontWeight: '600' }}>
-        {WORK_ORDER_STATUS_LABEL[data.status]}
+        {STAFF_WORK_ORDER_STATUS_LABEL[data.status]}
       </Text>
     </>
   );

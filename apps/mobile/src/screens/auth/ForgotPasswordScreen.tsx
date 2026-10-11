@@ -1,6 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
 import { AppButton } from '../../components/AppButton';
+import { BrandHeader } from '../../components/BrandHeader';
 import { AppTextField } from '../../components/AppTextField';
 import { FeedbackMessage } from '../../components/FeedbackMessage';
 import { LinkButton } from '../../components/LinkButton';
@@ -18,6 +19,7 @@ export function ForgotPasswordScreen({
 
   return (
     <Screen>
+      <BrandHeader />
       <ScreenTitle>Recuperar senha</ScreenTitle>
       <Text style={{ color: colors.textSecondary, fontSize: 16 }}>
         Informe o e-mail da sua conta. Se ele estiver cadastrado, enviaremos um link para criar uma

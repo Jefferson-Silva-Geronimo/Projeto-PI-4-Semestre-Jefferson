@@ -48,6 +48,7 @@ export function TimeSlotPicker({
             key={slot}
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
+            aria-checked={selected}
             accessibilityLabel={`${formatTime(slot)}, ${formatDateLong(slot)}`}
             onPress={() => onChange(slot)}
             style={{

@@ -7,6 +7,9 @@ type Pair = [fg: keyof ColorTokens, bg: keyof ColorTokens];
 const textPairs: Pair[] = [
   ['textPrimary', 'background'],
   ['textPrimary', 'surface'],
+  ['textPrimary', 'surfaceAlt'],
+  ['textSecondary', 'surfaceAlt'],
+  ['primary', 'surfaceAlt'],
   ['textSecondary', 'surface'],
   ['textMuted', 'surface'],
   ['textMuted', 'background'],

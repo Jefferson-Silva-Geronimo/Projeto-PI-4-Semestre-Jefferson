@@ -23,31 +23,20 @@ import { VehicleFormScreen } from '../screens/client/VehicleFormScreen';
 import { VehiclesScreen } from '../screens/client/VehiclesScreen';
 import { WorkOrderDetailScreen } from '../screens/client/WorkOrderDetailScreen';
 import { TermsScreen } from '../screens/auth/TermsScreen';
-import { useTheme } from '../theme/ThemeContext';
+import { MainTabBar } from './MainTabBar';
+import { useStackOptions, useTabOptions } from './screenOptions';
 import type { ClientStackParamList, ClientTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<ClientTabParamList>();
 const Stack = createNativeStackNavigator<ClientStackParamList>();
 
 function ClientTabs() {
-  const { colors } = useTheme();
+  const tabOptions = useTabOptions();
   const cart = useCart();
   const count = cart.data?.itemCount ?? 0;
 
   return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { backgroundColor: colors.surface },
-        // Texto sempre visível; sem ícones decorativos (sem informação só por símbolo).
-        tabBarIcon: () => null,
-        tabBarLabelStyle: { fontSize: 13, paddingBottom: 6 },
-        // Fonte ampliada limitada só na barra (≥ 1,5), como no projeto de referência.
-        tabBarAllowFontScaling: true,
-        headerShown: false,
-      }}
-    >
+    <Tab.Navigator screenOptions={tabOptions} tabBar={(props) => <MainTabBar {...props} />}>
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Início' }} />
       <Tab.Screen name="Services" component={ServicesScreen} options={{ title: 'Serviços' }} />
       <Tab.Screen
@@ -66,8 +55,9 @@ function ClientTabs() {
 }
 
 export function ClientNavigator() {
+  const stackOptions = useStackOptions();
   return (
-    <Stack.Navigator screenOptions={{ headerBackTitle: 'Voltar' }}>
+    <Stack.Navigator screenOptions={stackOptions}>
       <Stack.Screen name="Tabs" component={ClientTabs} options={{ headerShown: false }} />
       <Stack.Screen
         name="EditProfile"

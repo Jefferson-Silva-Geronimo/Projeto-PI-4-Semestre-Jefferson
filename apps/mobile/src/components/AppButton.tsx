@@ -31,31 +31,36 @@ export function AppButton({
   // Desabilitado muda fundo e texto, sem `opacity` (A11Y-06).
   const background = inactive ? colors.disabledBg : isPrimary ? colors.primary : colors.surface;
   const foreground = inactive ? colors.disabledText : isPrimary ? colors.onPrimary : colors.primary;
+  const border = inactive ? colors.disabledBg : isPrimary ? colors.primary : colors.borderControl;
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
+      aria-disabled={inactive}
+      aria-busy={loading}
       disabled={inactive}
       onPress={onPress}
-      style={[
+      style={({ pressed }) => [
         {
-          minHeight: sizes.minTouch,
+          minHeight: 52,
           minWidth: sizes.minTouch,
-          paddingHorizontal: 16,
+          paddingHorizontal: 20,
           paddingVertical: 12,
           borderRadius: sizes.radius,
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: background,
-          borderWidth: isPrimary ? 0 : borderWidth,
-          borderColor: colors.borderControl,
+          borderWidth: Math.max(borderWidth, 1.5),
+          borderColor: border,
+          // Retorno de toque sem usar opacity (que reduziria o contraste).
+          transform: [{ scale: pressed && !inactive ? 0.985 : 1 }],
         },
         style,
       ]}
     >
-      <Text style={{ color: foreground, fontSize: 16, fontWeight: '600' }}>
+      <Text style={{ color: foreground, fontSize: 16, fontWeight: '700' }}>
         {loading ? loadingLabel : title}
       </Text>
     </Pressable>
