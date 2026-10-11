@@ -174,3 +174,145 @@ export interface Reminder {
   dueKm: number | null;
   vehicle: { id: string; plate: string; make: string; model: string };
 }
+
+// ----- Equipe -----
+
+export interface StaffAppointment extends Appointment {
+  source: 'APP' | 'COUNTER' | 'PHONE';
+  bayId: string;
+  bay: { id: string; name: string };
+  customer: { id: string; name: string; phone: string | null };
+}
+
+export interface StaffWorkOrder extends WorkOrder {
+  customer: { id: string; name: string; phone: string | null };
+  technician: { id: string; name: string } | null;
+  bay: { id: string; name: string } | null;
+  appointment: { id: string; status: string; startsAt: string; source: string } | null;
+  payments: {
+    id: string;
+    method: string | null;
+    status: string;
+    amountInCents: number;
+    changeInCents: number;
+    paidAt: string | null;
+  }[];
+  fuelLevel: number | null;
+  belongings: string | null;
+  checkInNotes: string | null;
+  damages: { region: string; condition: string; description?: string }[] | null;
+  balanceDueReason: string | null;
+  estimatedStartAt?: string | null;
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  isGuest: boolean;
+  vehicles: { id: string; plate: string; make: string; model: string }[];
+}
+
+export interface CustomerDetail extends Omit<Customer, 'vehicles'> {
+  vehicles: {
+    id: string;
+    plate: string;
+    make: string;
+    model: string;
+    year: number;
+    color: string;
+    category: VehicleCategory;
+  }[];
+}
+
+export interface StaffOrder extends Order {
+  customer: { id: string; name: string; phone: string | null };
+}
+
+export interface DashboardData {
+  workOrdersByStatus: Record<string, number>;
+  vehiclesInYard: number;
+  pendingApprovals: { count: number; oldestRequestedAt: string | null };
+  upcomingAppointments?: {
+    id: string;
+    startsAt: string;
+    status: string;
+    vehicle: { plate: string; make: string; model: string };
+    customer: { name: string };
+  }[];
+  occupancyToday?: {
+    bayId: string;
+    name: string;
+    busyMinutes: number;
+    openMinutes: number;
+    ratio: number;
+  }[];
+  ordersAwaiting?: number;
+  lowStock?: { id: string; name: string; stock: number; minStock: number }[];
+  revenueToday?: {
+    totalInCents: number;
+    byMethod: { method: string | null; amountInCents: number }[];
+  };
+}
+
+export interface AdminProduct extends Product {
+  stock: number;
+  minStock: number;
+  costInCents: number | null;
+  active: boolean;
+  lowStock: boolean;
+}
+
+export interface AdminService extends Omit<ServiceSummary, 'price' | 'priceFromInCents'> {
+  active: boolean;
+  reminderDays: number | null;
+  reminderKm: number | null;
+  prices: { vehicleCategory: VehicleCategory; priceInCents: number; durationMinutes: number }[];
+}
+
+export interface Bay {
+  id: string;
+  name: string;
+  type: BayType;
+  active: boolean;
+  sortOrder: number;
+}
+
+export interface BusinessHourRow {
+  weekday: number;
+  isOpen: boolean;
+  opensAt: string;
+  closesAt: string;
+  breakStartsAt: string | null;
+  breakEndsAt: string | null;
+}
+
+export interface ScheduleExceptionRow {
+  id: string;
+  date: string;
+  bayId: string | null;
+  closed: boolean;
+  opensAt: string | null;
+  closesAt: string | null;
+  reason: string;
+}
+
+export interface StaffMember {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  role: 'ADMIN' | 'ATENDENTE' | 'TECNICO';
+  active: boolean;
+}
+
+export interface AuditLogRow {
+  id: string;
+  actorId: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  reason: string | null;
+  createdAt: string;
+}

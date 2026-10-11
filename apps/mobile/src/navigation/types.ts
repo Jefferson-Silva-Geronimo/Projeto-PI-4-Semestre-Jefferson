@@ -38,3 +38,49 @@ export type ClientStackParamList = {
   Cart: undefined;
   OrderDetail: { id: string };
 };
+
+export type StaffTabParamList = {
+  Dashboard: undefined;
+  Agenda: undefined;
+  WorkOrders: undefined;
+  Queue: undefined;
+  Catalog: undefined;
+  More: undefined;
+  Tasks: undefined;
+  StaffProfile: undefined;
+};
+
+export type StaffStackParamList = {
+  Tabs: undefined;
+  Terms: undefined;
+  Notifications: undefined;
+  // Agenda e atendimento
+  StaffAppointment: { id: string };
+  CheckIn: { appointmentId: string };
+  NewAppointment: { customerId?: string } | undefined;
+  WalkIn: { customerId?: string } | undefined;
+  // Ordens de serviço
+  StaffWorkOrder: { id: string };
+  AddItem: { workOrderId: string };
+  Payment: { workOrderId: string };
+  AddPhoto: { workOrderId: string };
+  // Clientes e pedidos
+  Customers: undefined;
+  CustomerDetail: { id: string };
+  NewCustomer: undefined;
+  StaffOrders: undefined;
+  StaffOrderDetail: { id: string };
+  // Administração
+  AdminServices: undefined;
+  ServiceForm: { id?: string } | undefined;
+  AdminProducts: undefined;
+  ProductForm: { id?: string } | undefined;
+  StockAdjust: { id: string };
+  Bays: undefined;
+  BusinessHours: undefined;
+  Exceptions: undefined;
+  Policies: undefined;
+  Team: undefined;
+  TeamForm: { id?: string } | undefined;
+  AuditLog: undefined;
+};

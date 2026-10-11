@@ -80,8 +80,9 @@ export function AuthProvider({
       setUser(stored.user);
       setStatus('signedIn');
       try {
-        const response = await api.get<{ user: AuthUser }>('/v1/auth/me');
-        if (cancelled) return;
+        const response = await api.get<{ user?: AuthUser }>('/v1/auth/me');
+        // Resposta sem usuário não deve apagar a sessão em memória.
+        if (cancelled || !response.data.user) return;
         setUser(response.data.user);
         await storage.save({ ...stored, ...(await storage.load()), user: response.data.user });
       } catch {
