@@ -1,7 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Pressable, Text, View } from 'react-native';
 import { AppButton } from '../../components/AppButton';
-import { AppCheckbox } from '../../components/AppCheckbox';
 import { AppTextField } from '../../components/AppTextField';
 import { ChoiceChips } from '../../components/ChoiceChips';
 import { FeedbackMessage } from '../../components/FeedbackMessage';
