@@ -3,7 +3,8 @@
 App para Centro Automotivo / Lava-Rápido: agendamento por box, ordem de serviço com aprovação de
 extras pelo cliente, caixa, loja com Mercado Pago (retirada na loja) e painel de gestão.
 
-> Status: backend das fases 0–4 concluído e testado (133 testes). App mobile em andamento.
+> Status: MVP (fases 0–4) concluído no backend e no app, com parte da fase 5 (lembretes,
+> remarcação, relatórios). O app roda na **web**; APK e deploy ficam para uma etapa posterior.
 
 ## Estrutura
 
@@ -31,8 +32,12 @@ npm run prisma:deploy -w @autocenter/api           # aplica as migrações
 SEED_ADMIN_EMAIL=voce@email.com SEED_ADMIN_PASSWORD='uma-senha-forte' \
   npm run db:seed -w @autocenter/api               # catálogo, boxes, horários e admin inicial
 npm run dev -w @autocenter/api                     # API em http://localhost:3333
-npm run start -w @autocenter/mobile                # app Expo
+npm run web -w @autocenter/mobile                  # app no navegador (http://localhost:8081)
 ```
+
+No navegador, entre com o administrador criado no seed. O app aponta para `http://localhost:3333`
+por padrão; use `EXPO_PUBLIC_API_URL` para outro endereço e inclua a origem do app em
+`CORS_ORIGINS` da API (`http://localhost:8081` já vem no `.env.example`).
 
 Novo administrador depois: `CREATE_ADMIN_PASSWORD='...' npm run create-admin -w @autocenter/api -- --name "Nome" --email e@x.com`.
 
@@ -54,7 +59,10 @@ Preencha em `apps/api/.env` (ou no secret manager do ambiente).
 | Segredos                                   | `JWT_SECRET` (≥ 32 caracteres), `DATABASE_URL`, `DIRECT_URL`                                                                                                | A API não sobe                                                                  |
 
 Imagens de produto, serviço e foto de OS são **URLs** informadas no cadastro (sem storage).
-Push notifications (Expo) e Sentry serão adicionados como adapters na fase 5.
+
+Push (Expo) existe como adapter desativado (`PUSH_ENABLED=false`): só passa a valer com o app
+nativo publicado. Na web, os avisos aparecem na caixa de notificações do app (lembretes de
+agendamento 24 h/2 h, OS pronta, aprovação pendente, pedido pronto, manutenção).
 
 ## Qualidade
 
@@ -85,7 +93,15 @@ Requisito de primeira classe (WCAG 2.2 AA, TalkBack/VoiceOver). Os tokens de cor
 escura e de alto contraste são verificados por teste automatizado
 (`apps/mobile/src/theme/tokens.contrast.test.ts`) e o `audit:a11y` roda na CI.
 
-Limitações conhecidas serão listadas aqui a cada fase.
+Regras, verificações automáticas, **roteiro manual** e limitações conhecidas em
+[docs/acessibilidade.md](docs/acessibilidade.md).
+
+## Pendências conhecidas
+
+- Execução do roteiro com leitor de tela em aparelhos reais (aguarda o APK).
+- Pagamento online da OS (Mercado Pago) e "instalar na loja" a partir de um pedido.
+- Clube de lavagens, fidelidade, 2FA do admin, NF-e e multiunidade (fase 6).
+- Observabilidade externa (Sentry) e deploy.
 
 ## Convenções
 
