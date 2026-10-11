@@ -37,6 +37,12 @@ import {
   createSettingsRouter,
 } from './modules/schedule-config/schedule-config.routes.js';
 import { createScheduleConfigService } from './modules/schedule-config/schedule-config.service.js';
+import { createNotificationsRouter } from './modules/notifications/notifications.routes.js';
+import {
+  createStaffWorkOrdersRouter,
+  createWorkOrdersRouter,
+} from './modules/work-orders/work-orders.routes.js';
+import { createWorkOrdersService } from './modules/work-orders/work-orders.service.js';
 import { createHealthRouter, type HealthDeps } from './modules/health/health.routes.js';
 
 export interface AppDeps {
@@ -45,6 +51,8 @@ export interface AppDeps {
   prisma: PrismaClient;
   emailSender: EmailSender;
   health: HealthDeps;
+  /** Relógio injetável (testes); padrão: Date atual. */
+  now?: () => Date;
 }
 
 function limiter(options: { windowMs: number; limit: number; testLimit?: number; env: Env }) {
@@ -65,7 +73,7 @@ function limiter(options: { windowMs: number; limit: number; testLimit?: number;
 }
 
 /** Monta o Express pela fábrica (sem singletons) para facilitar testes. */
-export function createApp({ env, logger, prisma, emailSender, health }: AppDeps): Express {
+export function createApp({ env, logger, prisma, emailSender, health, now }: AppDeps): Express {
   const app: Express = express();
 
   app.disable('x-powered-by');
@@ -116,10 +124,15 @@ export function createApp({ env, logger, prisma, emailSender, health }: AppDeps)
   v1.use('/admin/services', createAdminServicesRouter({ service: services, authenticate }));
 
   const settings = createSettingsService({ prisma });
-  const scheduling = createSchedulingService({ prisma, settings });
+  const scheduling = createSchedulingService({ prisma, settings, now });
   v1.use('/availability', createAvailabilityRouter({ service: scheduling, authenticate }));
   v1.use('/appointments', createAppointmentsRouter({ service: scheduling, authenticate }));
   v1.use('/staff', createStaffAppointmentsRouter({ service: scheduling, authenticate }));
+
+  const workOrders = createWorkOrdersService({ prisma, settings, scheduling, now });
+  v1.use('/work-orders', createWorkOrdersRouter({ service: workOrders, authenticate }));
+  v1.use('/staff', createStaffWorkOrdersRouter({ service: workOrders, authenticate }));
+  v1.use('/notifications', createNotificationsRouter({ prisma, authenticate }));
 
   const scheduleConfig = createScheduleConfigService({ prisma });
   const configDeps = { service: scheduleConfig, settings, authenticate };

@@ -24,7 +24,9 @@ export function testEnv(overrides: Record<string, string> = {}): Env {
   });
 }
 
-export function buildTestApp(options: { env?: Env; emailSender?: FakeEmailSender } = {}): {
+export function buildTestApp(
+  options: { env?: Env; emailSender?: FakeEmailSender; now?: () => Date } = {},
+): {
   app: Express;
   emailSender: FakeEmailSender;
   env: Env;
@@ -37,6 +39,7 @@ export function buildTestApp(options: { env?: Env; emailSender?: FakeEmailSender
     prisma,
     emailSender,
     health: { checkReadiness: async () => undefined },
+    now: options.now,
   });
   return { app, emailSender, env };
 }
