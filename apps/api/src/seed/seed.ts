@@ -7,6 +7,7 @@ import type {
   VehicleCategory,
 } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { DEFAULT_SETTINGS } from '../config/settings.js';
 
 export interface SeedOptions {
   /** E-mail/senha do admin inicial; sem eles o admin não é criado. */
@@ -18,20 +19,6 @@ export interface SeedOptions {
   devData?: boolean;
   log?: (message: string) => void;
 }
-
-export const DEFAULT_SETTINGS: Record<string, Prisma.InputJsonValue> = {
-  slotStepMinutes: 30,
-  bufferMinutes: 10,
-  leadTimeMinutes: 60,
-  bookingHorizonDays: 30,
-  cancelWindowHours: 2,
-  noShowGraceMinutes: 30,
-  maxActiveAppointments: 5,
-  orderTtlMinutes: 30,
-  maxDiscountPercentAttendant: 10,
-  approvalReminderMinutes: 15,
-  timezone: 'America/Sao_Paulo',
-};
 
 const BAYS: { name: string; type: BayType; sortOrder: number }[] = [
   { name: 'Lavagem 1', type: 'WASH', sortOrder: 1 },
@@ -257,8 +244,13 @@ export async function runSeed(prisma: PrismaClient, options: SeedOptions): Promi
   const log = options.log ?? (() => undefined);
 
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+    if (value === null) continue;
     // Não sobrescreve valores já ajustados pelo administrador.
-    await prisma.setting.upsert({ where: { key }, update: {}, create: { key, value } });
+    await prisma.setting.upsert({
+      where: { key },
+      update: {},
+      create: { key, value: value as Prisma.InputJsonValue },
+    });
   }
 
   for (const bay of BAYS) {

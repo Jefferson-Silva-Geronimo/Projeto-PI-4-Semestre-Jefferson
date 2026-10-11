@@ -29,6 +29,11 @@ const envSchema = z
     TRUST_PROXY: booleanString,
     APP_TIMEZONE: z.string().default('America/Sao_Paulo'),
     BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
+    /** Desligue em instâncias que não devem executar tarefas agendadas. */
+    JOBS_ENABLED: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((value) => value === 'true'),
     TERMS_VERSION: z.string().default('1.0'),
     /** Link base do e-mail de redefinição; o app abre via deep link. */
     APP_RESET_URL: z.string().default('autocenter://reset-password'),
