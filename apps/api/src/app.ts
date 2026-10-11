@@ -23,6 +23,20 @@ import {
   createServicesRouter,
 } from './modules/services/services.routes.js';
 import { createServicesService } from './modules/services/services.service.js';
+import { createSettingsService } from './config/settings.js';
+import {
+  createAppointmentsRouter,
+  createAvailabilityRouter,
+  createStaffAppointmentsRouter,
+} from './modules/scheduling/scheduling.routes.js';
+import { createSchedulingService } from './modules/scheduling/scheduling.service.js';
+import {
+  createBaysRouter,
+  createBusinessHoursRouter,
+  createScheduleExceptionsRouter,
+  createSettingsRouter,
+} from './modules/schedule-config/schedule-config.routes.js';
+import { createScheduleConfigService } from './modules/schedule-config/schedule-config.service.js';
 import { createHealthRouter, type HealthDeps } from './modules/health/health.routes.js';
 
 export interface AppDeps {
@@ -100,6 +114,19 @@ export function createApp({ env, logger, prisma, emailSender, health }: AppDeps)
   const services = createServicesService({ prisma });
   v1.use('/services', createServicesRouter({ service: services, authenticate }));
   v1.use('/admin/services', createAdminServicesRouter({ service: services, authenticate }));
+
+  const settings = createSettingsService({ prisma });
+  const scheduling = createSchedulingService({ prisma, settings });
+  v1.use('/availability', createAvailabilityRouter({ service: scheduling, authenticate }));
+  v1.use('/appointments', createAppointmentsRouter({ service: scheduling, authenticate }));
+  v1.use('/staff', createStaffAppointmentsRouter({ service: scheduling, authenticate }));
+
+  const scheduleConfig = createScheduleConfigService({ prisma });
+  const configDeps = { service: scheduleConfig, settings, authenticate };
+  v1.use('/admin/bays', createBaysRouter(configDeps));
+  v1.use('/admin/business-hours', createBusinessHoursRouter(configDeps));
+  v1.use('/admin/schedule-exceptions', createScheduleExceptionsRouter(configDeps));
+  v1.use('/admin/settings', createSettingsRouter(configDeps));
 
   app.use('/v1', v1);
 
