@@ -4,6 +4,7 @@ import type { Env } from './config/env.js';
 import { createSettingsService } from './config/settings.js';
 import type { EmailSender } from './integrations/email/email.js';
 import type { PaymentGateway } from './integrations/payments/gateway.js';
+import { NoopPushSender, type PushSender } from './integrations/push/push.js';
 import { createAuthService } from './modules/auth/auth.service.js';
 import { createCustomersService } from './modules/customers/customers.service.js';
 import { createDashboardService } from './modules/dashboard/dashboard.service.js';
@@ -11,6 +12,7 @@ import { createScheduleConfigService } from './modules/schedule-config/schedule-
 import { createSchedulingService } from './modules/scheduling/scheduling.service.js';
 import { createServicesService } from './modules/services/services.service.js';
 import { createStaffService } from './modules/staff/staff.service.js';
+import { createRemindersService } from './modules/reminders/reminders.service.js';
 import { createCartService } from './modules/store/cart.service.js';
 import { createOrdersService } from './modules/store/orders.service.js';
 import { createProductsService } from './modules/store/products.service.js';
@@ -23,6 +25,7 @@ export interface ContainerDeps {
   prisma: PrismaClient;
   emailSender: EmailSender;
   gateway: PaymentGateway;
+  push?: PushSender;
   now?: () => Date;
 }
 
@@ -30,7 +33,15 @@ export interface ContainerDeps {
  * Composição das dependências (sem singletons): HTTP e jobs usam as mesmas instâncias, e os
  * testes podem injetar relógio, e-mail e gateway falsos.
  */
-export function createContainer({ env, logger, prisma, emailSender, gateway, now }: ContainerDeps) {
+export function createContainer({
+  env,
+  logger,
+  prisma,
+  emailSender,
+  gateway,
+  push = new NoopPushSender(),
+  now,
+}: ContainerDeps) {
   const settings = createSettingsService({ prisma });
   const scheduling = createSchedulingService({ prisma, settings, now });
   const orders = createOrdersService({ prisma, settings, gateway, logger, now });
@@ -49,6 +60,8 @@ export function createContainer({ env, logger, prisma, emailSender, gateway, now
     products: createProductsService({ prisma }),
     cart: createCartService({ prisma }),
     customers: createCustomersService({ prisma }),
+    reminders: createRemindersService({ prisma, settings, now }),
+    push,
     dashboard: createDashboardService({ prisma, settings, now }),
   };
 }

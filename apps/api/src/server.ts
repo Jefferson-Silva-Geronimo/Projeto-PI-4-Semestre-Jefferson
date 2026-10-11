@@ -5,6 +5,7 @@ import { createContainer } from './container.js';
 import { createPrismaClient } from './database/prisma.js';
 import { createEmailSender } from './integrations/email/email.js';
 import { createPaymentGateway } from './integrations/payments/gateway.js';
+import { createPushSender } from './integrations/push/push.js';
 import { startJobs } from './jobs/scheduler.js';
 
 const env = parseEnv();
@@ -13,7 +14,14 @@ const prisma = createPrismaClient(env.DATABASE_URL);
 const emailSender = createEmailSender(env, logger);
 const gateway = createPaymentGateway(env, logger);
 
-const container = createContainer({ env, logger, prisma, emailSender, gateway });
+const container = createContainer({
+  env,
+  logger,
+  prisma,
+  emailSender,
+  gateway,
+  push: createPushSender(env, logger),
+});
 
 const app = createApp({
   env,
@@ -29,7 +37,9 @@ const app = createApp({
   },
 });
 
-const stopJobs = env.JOBS_ENABLED ? startJobs({ prisma, logger, container }) : () => undefined;
+const stopJobs = env.JOBS_ENABLED
+  ? startJobs({ prisma, logger, container, timezone: env.APP_TIMEZONE })
+  : () => undefined;
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, 'API iniciada');

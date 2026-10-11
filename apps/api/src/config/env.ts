@@ -43,6 +43,12 @@ const envSchema = z
     MERCADOPAGO_WEBHOOK_SECRET: z.string().min(1).optional(),
     MERCADOPAGO_RETURN_URL: z.string().default('autocenter://payment-return'),
     MERCADOPAGO_WEBHOOK_URL: z.string().optional(),
+    /** Push via Expo: ligue em produção quando o app estiver publicado. */
+    PUSH_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
+    EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
     EMAIL_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().min(3).optional(),
   })
