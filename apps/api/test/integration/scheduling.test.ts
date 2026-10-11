@@ -359,6 +359,17 @@ describe('agenda por box', () => {
     expect(created.body.bay.name).toBeTruthy();
     expect(created.body.source).toBe('PHONE');
 
+    const detail = await request(app).get(`/v1/staff/appointments/${created.body.id}`).set(staff);
+    expect(detail.status).toBe(200);
+    expect(detail.body.customer.id).toBe(customer.id);
+    expect(
+      (
+        await request(app)
+          .get(`/v1/staff/appointments/${created.body.id}`)
+          .set(await login('cli@x.com'))
+      ).status,
+    ).toBe(403);
+
     const agenda = await request(app)
       .get(`/v1/staff/appointments?date=${monday.toISODate()}`)
       .set(staff);

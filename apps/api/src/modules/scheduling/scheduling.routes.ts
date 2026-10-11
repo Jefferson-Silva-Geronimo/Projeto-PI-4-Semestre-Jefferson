@@ -83,6 +83,15 @@ export function createStaffAppointmentsRouter({ service, authenticate }: Deps): 
     },
   );
 
+  router.get(
+    '/appointments/:id',
+    ...guard,
+    validate(idParamsSchema, 'params'),
+    async (req, res) => {
+      res.json(await service.staffGet(req.params.id as string));
+    },
+  );
+
   router.post(
     '/appointments',
     ...guard,

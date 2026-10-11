@@ -470,6 +470,12 @@ export function createSchedulingService({
     return { date: query.date, data: rows.map(toStaffDto) };
   }
 
+  async function staffGet(id: string) {
+    const row = await prisma.appointment.findUnique({ where: { id }, include: appointmentInclude });
+    if (!row) throw new AppError('Agendamento não encontrado.', 404, 'NOT_FOUND');
+    return toStaffDto(row);
+  }
+
   async function staffSetStatus(
     actor: Actor,
     id: string,
@@ -616,6 +622,7 @@ export function createSchedulingService({
     getMine,
     cancelMine,
     staffAgenda,
+    staffGet,
     staffSetStatus,
     markNoShows,
   };
