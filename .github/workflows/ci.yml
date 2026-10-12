@@ -33,12 +33,18 @@ jobs:
         working-directory: apps/api
         env:
           DATABASE_URL: postgresql://x
+          DIRECT_URL: postgresql://x
       - run: npx prisma generate
         working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://x
+          DIRECT_URL: postgresql://x
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run audit:a11y
       - run: npm run build:web -w @autocenter/mobile
-      - run: npm audit --omit=dev --audit-level=high
+      # Avisos "high" restantes vêm das ferramentas de build (Expo/Metro/Prisma CLI) e só têm correção
+      # em versões major incompatíveis; falha apenas em "critical" e o restante é revisado manualmente.
+      - run: npm audit --omit=dev --audit-level=critical

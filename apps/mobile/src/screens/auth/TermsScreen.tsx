@@ -1,4 +1,6 @@
+import { useNavigation } from '@react-navigation/native';
 import { Text } from 'react-native';
+import { AppButton } from '../../components/AppButton';
 import { Screen } from '../../components/Screen';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { useTheme } from '../../theme/ThemeContext';
@@ -21,6 +23,14 @@ const SECTIONS: { title: string; body: string }[] = [
 
 export function TermsScreen() {
   const { colors } = useTheme();
+  const navigation = useNavigation();
+
+  // Aberta do cadastro (pilha de acesso) ou do perfil: sempre há para onde voltar.
+  function close() {
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.navigate('Login' as never);
+  }
+
   return (
     <Screen>
       <ScreenTitle>Termos e privacidade</ScreenTitle>
@@ -33,6 +43,7 @@ export function TermsScreen() {
           {section.body}
         </Text>
       ))}
+      <AppButton title="Fechar e voltar" onPress={close} />
     </Screen>
   );
 }

@@ -2,11 +2,12 @@ import type { ProductCategory } from '@autocenter/contracts';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { AppButton } from '../../components/AppButton';
 import { AppTextField } from '../../components/AppTextField';
 import { ChoiceChips } from '../../components/ChoiceChips';
 import { ListState } from '../../components/ListState';
+import { ProductVisual } from '../../components/ProductVisual';
 import { Screen } from '../../components/Screen';
 import { ScreenTitle } from '../../components/ScreenTitle';
 import { useProducts, useCart } from '../../hooks/useStore';
@@ -118,13 +119,12 @@ export function StoreScreen() {
               backgroundColor: colors.surface,
             }}
           >
-            {product.imageUrl ? (
-              <Image
-                source={{ uri: product.imageUrl }}
-                accessible={false}
-                style={{ width: 64, height: 64, borderRadius: 8 }}
-              />
-            ) : null}
+            <ProductVisual
+              category={product.category}
+              name={product.name}
+              imageUrl={product.imageUrl}
+              variant="thumb"
+            />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ color: colors.textPrimary, fontSize: 16, fontWeight: '600' }}>
                 {product.name}
