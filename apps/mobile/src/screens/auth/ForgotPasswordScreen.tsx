@@ -18,10 +18,10 @@ export function ForgotPasswordScreen({
   const { colors } = useTheme();
 
   return (
-    <Screen>
-      <BrandHeader />
-      <ScreenTitle>Recuperar senha</ScreenTitle>
-      <Text style={{ color: colors.textSecondary, fontSize: 16 }}>
+    <Screen centered>
+      <BrandHeader centered />
+      <ScreenTitle align="center">Recuperar senha</ScreenTitle>
+      <Text style={{ color: colors.textSecondary, fontSize: 16, textAlign: 'center' }}>
         Informe o e-mail da sua conta. Se ele estiver cadastrado, enviaremos um link para criar uma
         nova senha.
       </Text>
@@ -51,10 +51,15 @@ export function ForgotPasswordScreen({
         loadingLabel="Enviando"
       />
       <LinkButton
+        centered
         title="Já tenho o link"
         onPress={() => navigation.navigate('ResetPassword', {})}
       />
-      <LinkButton title="Voltar para entrar" onPress={() => navigation.navigate('Login')} />
+      <LinkButton
+        centered
+        title="Voltar para entrar"
+        onPress={() => navigation.navigate('Login')}
+      />
     </Screen>
   );
 }

@@ -1,3 +1,5 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
 export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
@@ -10,12 +12,12 @@ export type ClientTabParamList = {
   Home: undefined;
   Services: undefined;
   Store: undefined;
-  Activity: undefined;
+  Activity: { tab?: 'appointments' | 'workOrders' | 'orders' } | undefined;
   Profile: undefined;
 };
 
 export type ClientStackParamList = {
-  Tabs: undefined;
+  Tabs: NavigatorScreenParams<ClientTabParamList> | undefined;
   // Perfil e conta
   EditProfile: undefined;
   Privacy: undefined;

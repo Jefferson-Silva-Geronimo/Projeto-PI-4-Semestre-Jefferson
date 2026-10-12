@@ -61,7 +61,7 @@ const EMPTY: FormValues = {
   notes: '',
 };
 
-export function useVehicleForm(vehicleId?: string, onDone?: () => void) {
+export function useVehicleForm(vehicleId?: string, onDone?: () => void, onDeleted?: () => void) {
   const existing = useApiQuery<Vehicle>(
     queryKeys.vehicle(vehicleId ?? 'new'),
     async (api) => (await api.get(`/v1/vehicles/${vehicleId}`)).data,
@@ -138,7 +138,7 @@ export function useVehicleForm(vehicleId?: string, onDone?: () => void) {
       await remove.mutateAsync();
       return true;
     });
-    if (ok) onDone?.();
+    if (ok) (onDeleted ?? onDone)?.();
   }
 
   return {

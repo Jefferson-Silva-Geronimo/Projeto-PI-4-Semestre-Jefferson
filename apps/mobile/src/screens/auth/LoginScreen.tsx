@@ -17,9 +17,9 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
   const passwordRef = useRef<TextInput>(null);
 
   return (
-    <Screen>
-      <BrandHeader />
-      <ScreenTitle>Entrar</ScreenTitle>
+    <Screen centered>
+      <BrandHeader centered />
+      <ScreenTitle align="center">Entrar</ScreenTitle>
       <FeedbackMessage message={form.formError} />
       <AppTextField
         label="E-mail"
@@ -51,10 +51,11 @@ export function LoginScreen({ navigation }: NativeStackScreenProps<AuthStackPara
       />
       <View style={{ gap: 0 }}>
         <LinkButton
+          centered
           title="Esqueci minha senha"
           onPress={() => navigation.navigate('ForgotPassword')}
         />
-        <LinkButton title="Criar conta" onPress={() => navigation.navigate('Register')} />
+        <LinkButton centered title="Criar conta" onPress={() => navigation.navigate('Register')} />
       </View>
     </Screen>
   );

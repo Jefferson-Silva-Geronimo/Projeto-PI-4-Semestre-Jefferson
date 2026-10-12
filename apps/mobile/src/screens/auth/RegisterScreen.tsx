@@ -22,9 +22,9 @@ export function RegisterScreen({
   const passwordRef = useRef<TextInput>(null);
 
   return (
-    <Screen>
-      <BrandHeader />
-      <ScreenTitle>Criar conta</ScreenTitle>
+    <Screen centered>
+      <BrandHeader centered />
+      <ScreenTitle align="center">Criar conta</ScreenTitle>
       <FeedbackMessage message={form.formError} />
       <AppTextField
         label="Nome completo"
@@ -79,14 +79,18 @@ export function RegisterScreen({
         onChange={form.setAcceptTerms}
         error={form.errors.acceptTerms}
       />
-      <LinkButton title="Ler termos e privacidade" onPress={() => navigation.navigate('Terms')} />
+      <LinkButton
+        centered
+        title="Ler termos e privacidade"
+        onPress={() => navigation.navigate('Terms')}
+      />
       <AppButton
         title="Criar conta"
         onPress={form.onSubmit}
         loading={form.loading}
         loadingLabel="Criando conta"
       />
-      <LinkButton title="Já tenho conta" onPress={() => navigation.navigate('Login')} />
+      <LinkButton centered title="Já tenho conta" onPress={() => navigation.navigate('Login')} />
     </Screen>
   );
 }

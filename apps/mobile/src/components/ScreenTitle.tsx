@@ -6,7 +6,13 @@ import { useTheme } from '../theme/ThemeContext';
  * Título de tela com `header`; move o foco do leitor ao entrar (A11Y-09). Na web não existe
  * `findNodeHandle`: o elemento recebe `tabIndex = -1` e `focus()` direto.
  */
-export function ScreenTitle({ children }: { children: string }) {
+export function ScreenTitle({
+  children,
+  align = 'left',
+}: {
+  children: string;
+  align?: 'left' | 'center';
+}) {
   const { colors } = useTheme();
   const ref = useRef<Text>(null);
 
@@ -41,6 +47,7 @@ export function ScreenTitle({ children }: { children: string }) {
           lineHeight: 34,
           fontWeight: '800',
           letterSpacing: -0.3,
+          textAlign: align,
         },
         Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null,
       ]}

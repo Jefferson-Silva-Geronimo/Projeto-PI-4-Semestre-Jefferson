@@ -25,7 +25,11 @@ export function VehicleFormScreen({
   route,
 }: NativeStackScreenProps<ClientStackParamList, 'VehicleForm'>) {
   const vehicleId = route.params?.id;
-  const form = useVehicleForm(vehicleId, () => navigation.popToTop());
+  const form = useVehicleForm(
+    vehicleId,
+    () => navigation.goBack(),
+    () => navigation.navigate('Vehicles'),
+  );
   const modelRef = useRef<TextInput>(null);
   const yearRef = useRef<TextInput>(null);
   const colorRef = useRef<TextInput>(null);

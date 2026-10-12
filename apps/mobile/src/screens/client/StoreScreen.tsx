@@ -62,7 +62,9 @@ export function StoreScreen() {
       <AppButton
         title="Meus pedidos"
         variant="secondary"
-        onPress={() => navigation.navigate('Tabs', { screen: 'Activity' } as never)}
+        onPress={() =>
+          navigation.navigate('Tabs', { screen: 'Activity', params: { tab: 'orders' } })
+        }
       />
       <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
         Retire na loja. Pagamento online pelo Mercado Pago.

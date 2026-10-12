@@ -1,6 +1,6 @@
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { ChoiceChips } from '../../components/ChoiceChips';
 import { ListState } from '../../components/ListState';
@@ -9,7 +9,7 @@ import { ScreenTitle } from '../../components/ScreenTitle';
 import { StatusBadge, type StatusKey } from '../../components/StatusBadge';
 import { useActivity, type ActivityTab } from '../../hooks/useActivity';
 import { ORDER_STATUS_LABEL, WORK_ORDER_STATUS_LABEL } from '../../i18n/labels';
-import type { ClientStackParamList } from '../../navigation/types';
+import type { ClientStackParamList, ClientTabParamList } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { formatCurrency, formatDateTime } from '../../utils/format';
 
@@ -22,7 +22,12 @@ const TABS: { value: ActivityTab; label: string }[] = [
 export function ActivityScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<ClientStackParamList>>();
   const { colors, sizes } = useTheme();
-  const [tab, setTab] = useState<ActivityTab>('appointments');
+  const route = useRoute<RouteProp<ClientTabParamList, 'Activity'>>();
+  const [tab, setTab] = useState<ActivityTab>(route.params?.tab ?? 'appointments');
+  // Voltar da loja com outro destino (ex.: Pedidos) troca a aba mesmo com a tela já montada.
+  useEffect(() => {
+    if (route.params?.tab) setTab(route.params.tab);
+  }, [route.params?.tab]);
   const activity = useActivity();
 
   const card = {

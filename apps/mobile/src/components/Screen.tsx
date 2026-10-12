@@ -8,6 +8,8 @@ interface ScreenProps {
   /** `false` para telas com lista própria (FlatList) que gerenciam a rolagem. */
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  /** Centraliza o conteúdo na vertical (telas curtas, como as de acesso). */
+  centered?: boolean;
 }
 
 /**
@@ -15,7 +17,7 @@ interface ScreenProps {
  * telas largas o conteúdo não se espalha). Sem `numberOfLines` fixo nem altura fixa, para
  * suportar texto a 200% e paisagem (A11Y-11/12).
  */
-export function Screen({ children, scroll = true, contentStyle }: ScreenProps) {
+export function Screen({ children, scroll = true, contentStyle, centered = false }: ScreenProps) {
   const { colors, spacing, sizes } = useTheme();
   const content: ViewStyle = {
     width: '100%',
@@ -33,7 +35,11 @@ export function Screen({ children, scroll = true, contentStyle }: ScreenProps) {
       {scroll ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            alignItems: 'center',
+            justifyContent: centered ? 'center' : 'flex-start',
+          }}
         >
           <View role="main" style={[content, contentStyle]}>
             {children}

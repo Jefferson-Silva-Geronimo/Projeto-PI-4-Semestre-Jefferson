@@ -17,9 +17,9 @@ export function ResetPasswordScreen({
   const form = useResetPassword(route.params?.token);
 
   return (
-    <Screen>
-      <BrandHeader />
-      <ScreenTitle>Criar nova senha</ScreenTitle>
+    <Screen centered>
+      <BrandHeader centered />
+      <ScreenTitle align="center">Criar nova senha</ScreenTitle>
       <FeedbackMessage message={form.formError} />
       {form.done ? (
         <>
@@ -54,7 +54,11 @@ export function ResetPasswordScreen({
             loading={form.loading}
             loadingLabel="Salvando"
           />
-          <LinkButton title="Voltar para entrar" onPress={() => navigation.navigate('Login')} />
+          <LinkButton
+            centered
+            title="Voltar para entrar"
+            onPress={() => navigation.navigate('Login')}
+          />
         </>
       )}
     </Screen>
