@@ -27,6 +27,7 @@ export const ptBR = {
     FORBIDDEN: 'Você não tem permissão para esta ação.',
     INVALID_CREDENTIALS: 'E-mail ou senha incorretos.',
     EMAIL_IN_USE: 'Este e-mail já está em uso.',
+    EMAIL_NOT_FOUND: 'Não encontramos uma conta com este e-mail.',
     INVALID_RESET_TOKEN: 'O link de redefinição é inválido ou expirou. Peça um novo.',
     INVALID_CURRENT_PASSWORD: 'A senha informada está incorreta.',
     ACCOUNT_HAS_OPEN_ACTIVITY:

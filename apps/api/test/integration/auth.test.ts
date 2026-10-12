@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { prisma, resetDatabase } from '../setup/db.js';
-import { buildTestApp } from '../setup/app.js';
+import { buildTestApp, testEnv } from '../setup/app.js';
 
 const credentials = {
   name: 'Maria Silva',
@@ -200,6 +200,35 @@ describe('auth', () => {
   });
 
   describe('recuperação de senha', () => {
+    it('no modo direct confirma o e-mail e permite trocar a senha sem enviar e-mail', async () => {
+      const { app, emailSender } = buildTestApp({
+        env: testEnv({ PASSWORD_RESET_MODE: 'direct' }),
+      });
+      await register(app);
+
+      const unknown = await request(app)
+        .post('/v1/auth/forgot-password')
+        .send({ email: 'ninguem@example.com' });
+      expect(unknown.status).toBe(404);
+      expect(unknown.body.error.code).toBe('EMAIL_NOT_FOUND');
+
+      const known = await request(app)
+        .post('/v1/auth/forgot-password')
+        .send({ email: credentials.email });
+      expect(known.status).toBe(200);
+      expect(known.body.resetToken).toBeTruthy();
+      expect(emailSender.sent).toHaveLength(0);
+
+      const reset = await request(app)
+        .post('/v1/auth/reset-password')
+        .send({ token: known.body.resetToken, password: 'nova-senha-456' });
+      expect(reset.status).toBe(200);
+      const login = await request(app)
+        .post('/v1/auth/login')
+        .send({ email: credentials.email, password: 'nova-senha-456' });
+      expect(login.status).toBe(200);
+    });
+
     it('responde igual para conta existente e inexistente e nunca devolve o token (F1)', async () => {
       const { app, emailSender } = setup();
       await register(app);

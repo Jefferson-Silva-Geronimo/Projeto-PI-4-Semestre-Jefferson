@@ -133,6 +133,22 @@ describe('fluxo de acesso', () => {
     expect(screen.getByText(/aceitar os termos/i)).toBeTruthy();
   });
 
+  it('recuperação com token direto leva à criação da nova senha', async () => {
+    setup((config) =>
+      config.url?.endsWith('/v1/auth/forgot-password')
+        ? { status: 200, data: { message: 'ok', resetToken: 'tok-123' } }
+        : { status: 200, data: {} },
+    );
+    await screen.findByText('Esqueci minha senha', {}, SLOW);
+    fireEvent.press(screen.getByRole('link', { name: 'Esqueci minha senha' }));
+    await screen.findByText('Continuar', {}, SLOW);
+    fireEvent.changeText(screen.getByLabelText('E-mail'), 'maria@example.com');
+    fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(await screen.findByText('Criar nova senha', {}, SLOW)).toBeTruthy();
+    expect(screen.queryByLabelText('Código do e-mail')).toBeNull();
+  });
+
   it('recuperação de senha mostra confirmação genérica', async () => {
     setup((config) =>
       config.url?.endsWith('/v1/auth/forgot-password')
@@ -142,9 +158,9 @@ describe('fluxo de acesso', () => {
     await screen.findByText('Esqueci minha senha', {}, SLOW);
     fireEvent.press(screen.getByRole('link', { name: 'Esqueci minha senha' }));
 
-    await screen.findByText('Enviar link', {}, SLOW);
+    await screen.findByText('Continuar', {}, SLOW);
     fireEvent.changeText(screen.getByLabelText('E-mail'), 'qualquer@example.com');
-    fireEvent.press(screen.getByRole('button', { name: 'Enviar link' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
 
     expect(await screen.findByText(/Se o e-mail estiver cadastrado/)).toBeTruthy();
   });

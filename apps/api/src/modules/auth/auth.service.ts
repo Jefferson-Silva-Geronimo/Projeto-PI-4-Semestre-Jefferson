@@ -30,6 +30,7 @@ export interface AuthServiceDeps {
     | 'BCRYPT_COST'
     | 'TERMS_VERSION'
     | 'APP_RESET_URL'
+    | 'PASSWORD_RESET_MODE'
   >;
   emailSender: EmailSender;
   logger: Logger;
@@ -232,9 +233,16 @@ export function createAuthService(deps: AuthServiceDeps) {
     });
   }
 
-  async function forgotPassword(email: string): Promise<void> {
+  /** No modo `direct` devolve o token de uso único; no modo `email` ele só sai por e-mail (F1). */
+  async function forgotPassword(email: string): Promise<{ resetToken?: string }> {
+    const direct = env.PASSWORD_RESET_MODE === 'direct';
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user || !user.active || user.deletedAt || !user.passwordHash) return;
+    if (!user || !user.active || user.deletedAt || !user.passwordHash) {
+      if (direct) {
+        throw new AppError('Não encontramos uma conta com este e-mail.', 404, 'EMAIL_NOT_FOUND');
+      }
+      return {};
+    }
 
     const token = generateOpaqueToken();
     await prisma.$transaction([
@@ -251,6 +259,8 @@ export function createAuthService(deps: AuthServiceDeps) {
       }),
     ]);
 
+    if (direct) return { resetToken: token };
+
     const separator = env.APP_RESET_URL.includes('?') ? '&' : '?';
     const link = `${env.APP_RESET_URL}${separator}token=${encodeURIComponent(token)}`;
     // O token só sai por e-mail, nunca na resposta HTTP (F1).
@@ -266,6 +276,7 @@ export function createAuthService(deps: AuthServiceDeps) {
       .catch((error: unknown) => {
         logger.error({ err: error }, 'Falha ao enviar e-mail de redefinição');
       });
+    return {};
   }
 
   async function resetPassword(token: string, password: string): Promise<void> {

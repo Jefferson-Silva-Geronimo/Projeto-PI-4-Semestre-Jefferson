@@ -37,6 +37,12 @@ const envSchema = z
     TERMS_VERSION: z.string().default('1.0'),
     /** Link base do e-mail de redefinição; o app abre via deep link. */
     APP_RESET_URL: z.string().default('autocenter://reset-password'),
+    /**
+     * `email` (padrão): o link de redefinição só sai por e-mail.
+     * `direct`: sem e-mail transacional, confirma que o e-mail existe e libera a troca na hora.
+     * Qualquer pessoa que conheça o e-mail redefine a senha: use só até integrar o e-mail.
+     */
+    PASSWORD_RESET_MODE: z.enum(['email', 'direct']).default('email'),
     /** Integração de e-mail (opcional): sem chave, o envio apenas registra no log em desenvolvimento. */
     /** Mercado Pago (opcional até o negócio informar as credenciais). */
     MERCADOPAGO_ACCESS_TOKEN: z.string().min(1).optional(),

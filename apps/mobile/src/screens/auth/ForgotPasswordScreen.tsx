@@ -14,7 +14,7 @@ import { useTheme } from '../../theme/ThemeContext';
 export function ForgotPasswordScreen({
   navigation,
 }: NativeStackScreenProps<AuthStackParamList, 'ForgotPassword'>) {
-  const form = useForgotPassword();
+  const form = useForgotPassword((token) => navigation.navigate('ResetPassword', { token }));
   const { colors } = useTheme();
 
   return (
@@ -22,8 +22,7 @@ export function ForgotPasswordScreen({
       <BrandHeader centered />
       <ScreenTitle align="center">Recuperar senha</ScreenTitle>
       <Text style={{ color: colors.textSecondary, fontSize: 16, textAlign: 'center' }}>
-        Informe o e-mail da sua conta. Se ele estiver cadastrado, enviaremos um link para criar uma
-        nova senha.
+        Informe o e-mail da sua conta para criar uma nova senha.
       </Text>
       <FeedbackMessage message={form.formError} />
       {form.sent ? (
@@ -45,14 +44,14 @@ export function ForgotPasswordScreen({
         onSubmitEditing={form.onSubmit}
       />
       <AppButton
-        title="Enviar link"
+        title="Continuar"
         onPress={form.onSubmit}
         loading={form.loading}
-        loadingLabel="Enviando"
+        loadingLabel="Verificando"
       />
       <LinkButton
         centered
-        title="Já tenho o link"
+        title="Já tenho o código"
         onPress={() => navigation.navigate('ResetPassword', {})}
       />
       <LinkButton

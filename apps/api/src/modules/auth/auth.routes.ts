@@ -59,9 +59,9 @@ export function createAuthRouter(deps: AuthRouterDeps): Router {
     recoveryLimiter,
     validate(forgotPasswordSchema),
     async (req, res) => {
-      await service.forgotPassword(req.body.email);
-      // Resposta idêntica exista ou não a conta (anti-enumeração, F1).
-      res.json({ message: GENERIC_RECOVERY_MESSAGE });
+      const { resetToken } = await service.forgotPassword(req.body.email);
+      // Modo `email`: resposta idêntica exista ou não a conta (anti-enumeração, F1).
+      res.json({ message: GENERIC_RECOVERY_MESSAGE, ...(resetToken ? { resetToken } : {}) });
     },
   );
 

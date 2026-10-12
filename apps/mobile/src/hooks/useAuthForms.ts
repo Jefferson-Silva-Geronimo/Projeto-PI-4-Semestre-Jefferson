@@ -94,7 +94,8 @@ export function useRegister() {
   };
 }
 
-export function useForgotPassword() {
+/** `onResetToken`: servidor sem e-mail transacional libera a troca na hora, devolvendo o token. */
+export function useForgotPassword(onResetToken?: (token: string) => void) {
   const api = useApi();
   const submit = useSubmit();
   const [email, setEmail] = useState('');
@@ -109,9 +110,14 @@ export function useForgotPassword() {
     }
     setError(undefined);
     const result = await submit.run(() =>
-      api.post('/v1/auth/forgot-password', { email: email.trim().toLowerCase() }),
+      api.post<{ resetToken?: string }>('/v1/auth/forgot-password', {
+        email: email.trim().toLowerCase(),
+      }),
     );
-    if (result) setSent(true);
+    if (!result) return;
+    const token = result.data?.resetToken;
+    if (token && onResetToken) onResetToken(token);
+    else setSent(true);
   }
 
   return {
