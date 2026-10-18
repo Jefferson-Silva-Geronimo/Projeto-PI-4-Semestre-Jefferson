@@ -21,6 +21,12 @@ test('TextInput sem rótulo é reprovado e com rótulo passa', () => {
   assert.deepEqual(rules('<TextInput accessibilityLabel="E-mail" value={v} />'), []);
 });
 
+test('TextInput aceita aria-labelledby e accessibilityLabelledBy', () => {
+  assert.deepEqual(rules('<TextInput aria-labelledby={id} value={v} />'), []);
+  assert.deepEqual(rules('<TextInput accessibilityLabelledBy={id} value={v} />'), []);
+  assert.deepEqual(rules('<TextInput placeholder="E-mail" value={v} />'), ['A11Y-07']);
+});
+
 test('Image exige rótulo ou accessible={false}', () => {
   assert.deepEqual(rules('<Image source={s} />'), ['A11Y-10']);
   assert.deepEqual(rules('<Image source={s} accessible={false} />'), []);

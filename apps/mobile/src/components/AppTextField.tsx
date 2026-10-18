@@ -1,5 +1,5 @@
-import { forwardRef } from 'react';
-import { Text, TextInput, View, type TextInputProps } from 'react-native';
+import { forwardRef, useId } from 'react';
+import { Platform, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 
 interface AppTextFieldProps extends Omit<TextInputProps, 'style'> {
@@ -16,16 +16,31 @@ export const AppTextField = forwardRef<TextInput, AppTextFieldProps>(function Ap
   ref,
 ) {
   const { colors, sizes, borderWidth } = useTheme();
+  const labelId = `${useId()}-label`;
+
+  // Nome acessível do campo (WCAG 2.5.3 Rótulo no nome e 4.1.2 Nome, função, valor).
+  // Android/web: `accessibilityLabel` vira contentDescription num campo editável e o TalkBack pode
+  // ler o rótulo no lugar do texto digitado (achado do Accessibility Scanner). Por isso o rótulo
+  // visível é associado por `aria-labelledby` (mapeado para accessibilityLabelledBy no Android).
+  // iOS: não há accessibilityLabelledBy e o VoiceOver lê rótulo + valor, então mantém o label.
+  const labelProps: TextInputProps =
+    Platform.OS === 'ios' ? { accessibilityLabel: label } : { 'aria-labelledby': labelId };
 
   return (
     <View style={{ gap: 4 }}>
-      <Text style={{ color: colors.textPrimary, fontSize: 16, fontWeight: '600' }}>{label}</Text>
+      <Text
+        nativeID={labelId}
+        style={{ color: colors.textPrimary, fontSize: 16, fontWeight: '600' }}
+      >
+        {label}
+      </Text>
       <TextInput
         ref={ref}
-        accessibilityLabel={label}
+        {...labelProps}
         accessibilityHint={hint}
         accessibilityState={{ disabled: inputProps.editable === false }}
         placeholderTextColor={colors.textMuted}
+        // Atenção: passar `accessibilityLabel` em inputProps reintroduz o problema no Android.
         {...inputProps}
         style={{
           minHeight: sizes.field,

@@ -52,7 +52,10 @@ export function auditSource(source) {
   }
 
   for (const { text, line } of findOpeningTags(source, 'TextInput')) {
-    if (!/accessibilityLabel(?:ledBy)?\s*=/.test(text) && !/\{\.\.\.\w+\}/.test(text)) {
+    if (
+      !/(?:accessibilityLabel(?:ledBy)?|aria-labelledby)\s*=/.test(text) &&
+      !/\{\.\.\.\w+\}/.test(text)
+    ) {
       issues.push({ rule: 'A11Y-07', line, message: '<TextInput> sem rótulo acessível.' });
     }
   }
