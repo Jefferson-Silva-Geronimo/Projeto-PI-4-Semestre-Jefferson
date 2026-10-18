@@ -9,7 +9,7 @@ Android/iOS com a mesma base de código.
 | Verificação                       | Onde roda           | O que cobre                                                                                                                       |
 | --------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `tokens.contrast.test.ts`         | Jest / CI           | Contraste WCAG de todos os pares de cor nos temas claro, escuro e alto contraste (4,5:1 texto, 3:1 bordas, 7:1 no alto contraste) |
-| `npm run audit:a11y`              | CI                  | Toque sem papel, `hitSlop`, campo sem rótulo, imagem sem texto alternativo, `opacity` em estado desabilitado                      |
+| `npm run audit:a11y`              | CI                  | Toque sem papel, `hitSlop`, campo sem rótulo (`accessibilityLabel`, `aria-labelledby` ou `accessibilityLabelledBy`), imagem sem texto alternativo, `opacity` em estado desabilitado |
 | `eslint-plugin-react-native-a11y` | CI (`npm run lint`) | Papéis, estados, valores, live regions e toques aninhados válidos                                                                 |
 | Testes de componente (RNTL)       | Jest / CI           | Elementos encontrados **por papel e nome**; rótulos compostos; estados em texto                                                   |
 | Cobertura de mensagens            | Jest / CI           | Todo código de erro da API tem texto pt-BR                                                                                        |
@@ -17,7 +17,11 @@ Android/iOS com a mesma base de código.
 ## Regras de projeto (resumo)
 
 - Todo toque tem `accessibilityRole` e nome acessível começando pelo texto visível.
-- Alvo mínimo de 48 × 48 (`minHeight`/`minWidth`; nada de `hitSlop`).
+- Alvo mínimo de 48 × 48 (`minHeight`/`minWidth`; nada de `hitSlop`). A barra de abas cumpre: a
+  altura passou de `60` para `64 + área segura`, deixando 51 dp úteis por item já descontados
+  paddings e a borda de 1 dp (eram 47 dp), com `minHeight: 48` no item.
+- Campos de texto: o rótulo visível é associado por `aria-labelledby`, não por
+  `accessibilityLabel`, no Android e na web (ver ADR 0006). No iOS mantém-se `accessibilityLabel`.
 - Estado nunca só por cor: ícone + texto (`StatusBadge`, `StatusTimeline`).
 - Desabilitado muda fundo e texto, não `opacity`.
 - Erros em texto abaixo do campo; mensagens anunciadas **uma vez** (live region no Android/web,
@@ -27,6 +31,13 @@ Android/iOS com a mesma base de código.
 - Orientação livre, texto escalável (sem `numberOfLines` em conteúdo essencial), temas
   claro/escuro/alto contraste escolhíveis em Perfil › Aparência.
 - Confirmações destrutivas usam diálogo (`window.confirm` na web, `Alert` no celular).
+
+## Accessibility Scanner (avaliação em aparelho)
+
+O Google Accessibility Scanner (Android) complementa a auditoria estática: ele encontrou dois
+defeitos que `audit:a11y` e o ESLint não detectavam — `accessibilityLabel` em campo editável
+(vira `contentDescription` e pode esconder o texto digitado) e itens da barra de abas com 47 dp.
+Execute-o a cada release, junto do roteiro manual, e registre os achados reais.
 
 ## Roteiro manual por versão
 
