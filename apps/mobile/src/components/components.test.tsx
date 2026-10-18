@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import { AppButton } from './AppButton';
 import { AppTextField } from './AppTextField';
 import { FeedbackMessage } from './FeedbackMessage';
@@ -34,6 +35,43 @@ describe('AppTextField', () => {
     render(<AppTextField label="E-mail" error="E-mail inválido." onChangeText={() => undefined} />);
     expect(screen.getByLabelText('E-mail')).toBeTruthy();
     expect(screen.getByText('E-mail inválido.')).toBeTruthy();
+  });
+
+  describe.each(['android', 'web'] as const)('em %s', (os) => {
+    beforeEach(() => {
+      jest.replaceProperty(Platform, 'OS', os);
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('associa o rótulo por aria-labelledby, sem accessibilityLabel no campo', () => {
+      render(
+        <AppTextField
+          label="E-mail"
+          hint="Use o e-mail do cadastro"
+          error="E-mail inválido."
+          value="ana@exemplo.com"
+          onChangeText={() => undefined}
+        />,
+      );
+      const field = screen.getByLabelText('E-mail');
+      expect(field.props.accessibilityLabel).toBeUndefined();
+      expect(field.props['aria-labelledby']).toBe(screen.getByText('E-mail').props.nativeID);
+      expect(field.props.value).toBe('ana@exemplo.com');
+      expect(field.props.accessibilityHint).toBe('Use o e-mail do cadastro');
+      expect(screen.getByRole('alert')).toHaveTextContent('E-mail inválido.');
+    });
+  });
+
+  it('mantém accessibilityLabel no iOS e o valor digitado acessível', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    render(<AppTextField label="E-mail" value="ana@exemplo.com" onChangeText={() => undefined} />);
+    const field = screen.getByLabelText('E-mail');
+    expect(field.props.accessibilityLabel).toBe('E-mail');
+    expect(field.props['aria-labelledby']).toBeUndefined();
+    expect(screen.getByDisplayValue('ana@exemplo.com')).toBe(field);
+    jest.restoreAllMocks();
   });
 });
 
