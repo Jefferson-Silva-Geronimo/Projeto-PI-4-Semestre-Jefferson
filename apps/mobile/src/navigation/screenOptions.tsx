@@ -5,6 +5,13 @@ import { Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type Theme } from '../theme/ThemeContext';
 
+/** Regra do projeto: alvo tocável mínimo de 48 dp (docs/acessibilidade.md). */
+export const TAB_BAR_MIN_ITEM_HEIGHT = 48;
+export const TAB_BAR_BORDER_WIDTH = 1;
+export const TAB_BAR_PADDING_VERTICAL = 6;
+/** Altura base (sem área segura): borda + paddings + 48 dp úteis, com folga de 3 dp. */
+export const TAB_BAR_BASE_HEIGHT = 64;
+
 /** Tema do React Navigation derivado dos tokens (fundo, cartões e bordas coerentes). */
 export function toNavigationTheme(theme: Theme): NavigationTheme {
   const base = theme.name === 'light' ? DefaultTheme : DarkTheme;
@@ -53,12 +60,16 @@ export function useTabOptions(): BottomTabNavigationOptions {
     tabBarStyle: {
       backgroundColor: colors.surface,
       borderTopColor: colors.divider,
-      borderTopWidth: 1,
-      height: 60 + insets.bottom,
-      paddingTop: 6,
-      paddingBottom: insets.bottom + 6,
+      borderTopWidth: TAB_BAR_BORDER_WIDTH,
+      height: TAB_BAR_BASE_HEIGHT + insets.bottom,
+      paddingTop: TAB_BAR_PADDING_VERTICAL,
+      paddingBottom: insets.bottom + TAB_BAR_PADDING_VERTICAL,
     },
-    tabBarItemStyle: { justifyContent: 'center', paddingHorizontal: 0 },
+    tabBarItemStyle: {
+      justifyContent: 'center',
+      paddingHorizontal: 0,
+      minHeight: TAB_BAR_MIN_ITEM_HEIGHT,
+    },
     tabBarIconStyle: { display: 'none' },
     tabBarLabelPosition: 'below-icon',
     tabBarLabel: ({ focused, color, children }) => (
