@@ -6,13 +6,13 @@ Android/iOS com a mesma base de código.
 
 ## O que é verificado automaticamente
 
-| Verificação                       | Onde roda           | O que cobre                                                                                                                       |
-| --------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `tokens.contrast.test.ts`         | Jest / CI           | Contraste WCAG de todos os pares de cor nos temas claro, escuro e alto contraste (4,5:1 texto, 3:1 bordas, 7:1 no alto contraste) |
+| Verificação                       | Onde roda           | O que cobre                                                                                                                                                                         |
+| --------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tokens.contrast.test.ts`         | Jest / CI           | Contraste WCAG de todos os pares de cor nos temas claro, escuro e alto contraste (4,5:1 texto, 3:1 bordas, 7:1 no alto contraste)                                                   |
 | `npm run audit:a11y`              | CI                  | Toque sem papel, `hitSlop`, campo sem rótulo (`accessibilityLabel`, `aria-labelledby` ou `accessibilityLabelledBy`), imagem sem texto alternativo, `opacity` em estado desabilitado |
-| `eslint-plugin-react-native-a11y` | CI (`npm run lint`) | Papéis, estados, valores, live regions e toques aninhados válidos                                                                 |
-| Testes de componente (RNTL)       | Jest / CI           | Elementos encontrados **por papel e nome**; rótulos compostos; estados em texto                                                   |
-| Cobertura de mensagens            | Jest / CI           | Todo código de erro da API tem texto pt-BR                                                                                        |
+| `eslint-plugin-react-native-a11y` | CI (`npm run lint`) | Papéis, estados, valores, live regions e toques aninhados válidos                                                                                                                   |
+| Testes de componente (RNTL)       | Jest / CI           | Elementos encontrados **por papel e nome**; rótulos compostos; estados em texto                                                                                                     |
+| Cobertura de mensagens            | Jest / CI           | Todo código de erro da API tem texto pt-BR                                                                                                                                          |
 
 ## Regras de projeto (resumo)
 
